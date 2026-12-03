@@ -5,6 +5,7 @@ import com.Sistem.Solicitude_Compra.catalogo.CatalogoApi;
 import com.Sistem.Solicitude_Compra.compartido.errores.NoEncontradoException;
 import com.Sistem.Solicitude_Compra.compartido.tipos.Urgencia;
 import com.Sistem.Solicitude_Compra.compras.dominio.Cotizacion;
+import com.Sistem.Solicitude_Compra.compras.dominio.EstadoGestion;
 import com.Sistem.Solicitude_Compra.compras.dominio.GestionItem;
 import com.Sistem.Solicitude_Compra.compras.repositorio.CotizacionRepository;
 import com.Sistem.Solicitude_Compra.compras.repositorio.GestionItemRepository;
@@ -53,10 +54,15 @@ public class BandejaComprasService {
 
     public Page<BandejaItemResponse> listar(Boolean asignadosAMi, Urgencia urgencia, Boolean paraComprar,
                                             Long usuarioId, Pageable pageable) {
+        return listar(asignadosAMi, urgencia, paraComprar, null, usuarioId, pageable);
+    }
+
+    public Page<BandejaItemResponse> listar(Boolean asignadosAMi, Urgencia urgencia, Boolean paraComprar,
+                                            EstadoGestion estado, Long usuarioId, Pageable pageable) {
         Long encargadoId = Boolean.TRUE.equals(asignadosAMi) ? usuarioId : null;
         Short prioridad = urgencia == null ? null : (short) urgencia.prioridad();
         Specification<GestionItem> filtros =
-                GestionItemSpecs.bandeja(encargadoId, prioridad, Boolean.TRUE.equals(paraComprar));
+                GestionItemSpecs.bandeja(encargadoId, prioridad, Boolean.TRUE.equals(paraComprar), estado);
         Pageable ordenado = PageRequest.of(pageable.getPageNumber(), pageable.getPageSize(), ORDEN_BANDEJA);
 
         Map<Long, String> categorias = new HashMap<>();

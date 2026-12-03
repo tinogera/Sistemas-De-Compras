@@ -115,6 +115,14 @@ class BandejaComprasControllerTest {
     }
 
     @Test
+    void estadoPendienteCuentaSoloItemsSinTomar() throws Exception {
+        mockMvc.perform(get(RUTA).param("estado", "PENDIENTE").param("size", "1").with(encargado()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.contenido[0].estado").value("PENDIENTE"))
+                .andExpect(jsonPath("$.totalElementos").value(3));
+    }
+
+    @Test
     void urgenciaAltaTraeSoloItemsDeEsaPrioridad() throws Exception {
         mockMvc.perform(get(RUTA).param("urgencia", "ALTA").with(encargado()))
                 .andExpect(status().isOk())
