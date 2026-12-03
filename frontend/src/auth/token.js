@@ -1,17 +1,22 @@
-const CLAVE_TOKEN = 'compras.token'
-
+export const CLAVE_TOKEN = 'compras.token'
 export const SESION_VENCIDA = 'compras:sesion-vencida'
 
 export function leerToken() {
-  return sessionStorage.getItem(CLAVE_TOKEN)
+  return localStorage.getItem(CLAVE_TOKEN) ?? sessionStorage.getItem(CLAVE_TOKEN)
+}
+
+export function quitarTokenAnterior() {
+  sessionStorage.removeItem(CLAVE_TOKEN)
 }
 
 export function guardarToken(token) {
-  sessionStorage.setItem(CLAVE_TOKEN, token)
+  localStorage.setItem(CLAVE_TOKEN, token)
+  quitarTokenAnterior()
 }
 
 export function quitarToken() {
-  sessionStorage.removeItem(CLAVE_TOKEN)
+  quitarTokenAnterior()
+  localStorage.removeItem(CLAVE_TOKEN)
 }
 
 export function vencerSesion(token) {

@@ -1,25 +1,18 @@
 import { Navigate, Outlet, useLocation } from 'react-router'
-import EstadoPeticion from '../components/EstadoPeticion.jsx'
 import { titulosRol } from './accesos.js'
+import { useAuth } from './useAuth.js'
 
-export default function RutaProtegida({ sesion, roles, seccion, children }) {
+export default function RutaProtegida({ roles, seccion, children }) {
   const { pathname } = useLocation()
-  if (sesion.restaurando) {
-    return (
-      <main className="contenido-pagina">
-        {sesion.errorSesion ? (
-          <>
-            <EstadoPeticion error={sesion.errorSesion} reintentar={sesion.reintentar} />
-            <button type="button" className="secundaria" onClick={sesion.salir}>Salir</button>
-          </>
-        ) : <p role="status">Comprobando tu sesión…</p>}
-      </main>
-    )
+  const { usuario, restaurando, avisoSesion } = useAuth()
+
+  if (restaurando) {
+    return <main className="contenido-pagina"><p role="status">Comprobando tu sesión…</p></main>
   }
-  if (!sesion.usuario) {
-    return <Navigate replace to={sesion.expirada ? '/login?expirada=1' : '/login'} />
+  if (!usuario) {
+    return <Navigate replace to={avisoSesion?.expirada ? '/login?expirada=1' : '/login'} />
   }
-  if (roles && !roles.includes(sesion.usuario.rol)) {
+  if (roles && !roles.includes(usuario.rol)) {
     const permitidos = roles.map((rol) => titulosRol[rol]).join(' y ')
     return <Navigate replace to="/sin-permiso" state={{ ruta: pathname, texto: seccion + ' requiere el rol de ' + permitidos + '.' }} />
   }

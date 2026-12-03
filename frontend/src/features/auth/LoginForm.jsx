@@ -1,8 +1,10 @@
 import { useRef, useState } from 'react'
 import { ApiError } from '../../api/cliente.js'
+import { useAuth } from '../../auth/useAuth.js'
 import './LoginForm.css'
 
-export default function LoginForm({ avisoInicial, alIngresar }) {
+export default function LoginForm({ avisoInicial }) {
+  const { login } = useAuth()
   const [aviso, setAviso] = useState(avisoInicial)
   const [errores, setErrores] = useState({})
   const [visible, setVisible] = useState(false)
@@ -36,11 +38,11 @@ export default function LoginForm({ avisoInicial, alIngresar }) {
     setEnviando(true)
     let enfocarClave = false
     try {
-      await alIngresar(email.value.trim(), clave.value)
+      await login(email.value.trim(), clave.value)
     } catch (error) {
       if (error instanceof ApiError) {
         setAviso({ texto: error.mensaje, tipo: error.codigo === 'ERROR_RED' ? 'conexion' : 'error' })
-        if (error.status === 401) {
+        if (error.codigo === 'CREDENCIALES_INVALIDAS') {
           clave.value = ''
           enfocarClave = true
         }

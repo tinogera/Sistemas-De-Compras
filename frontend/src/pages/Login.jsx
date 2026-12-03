@@ -1,34 +1,28 @@
 import { useEffect } from 'react'
 import { Navigate, useSearchParams } from 'react-router'
-import LoginPage from './login/LoginPage.jsx'
-import EstadoPeticion from '../components/EstadoPeticion.jsx'
+import { useAuth } from '../auth/useAuth.js'
+import LoginVista from './login/LoginVista.jsx'
 
 const AVISO_VENCIMIENTO = { texto: 'Tu sesión venció. Volvé a ingresar.', tipo: 'conexion' }
 
-export default function Login({ sesion }) {
+export default function Login() {
+  const { usuario, restaurando, avisoSesion } = useAuth()
   const [params] = useSearchParams()
-  const expirada = params.has('expirada') || sesion.expirada
+  const aviso = avisoSesion ?? (params.has('expirada') ? AVISO_VENCIMIENTO : null)
 
   useEffect(() => {
-    if (!sesion.usuario) document.title = 'Ingresar · Compras'
-  }, [sesion.usuario])
+    if (!usuario) document.title = 'Ingresar · Compras'
+  }, [usuario])
 
-  if (sesion.usuario) return <Navigate to="/inicio" replace />
+  if (usuario) return <Navigate to="/inicio" replace />
   return (
     <>
       <header className="nav">
         <div className="nav-interior"><span className="logo"><span aria-hidden="true" />Compras</span></div>
       </header>
-      {sesion.restaurando ? (
-        <main className="contenido-pagina">
-          {sesion.errorSesion ? (
-            <>
-              <EstadoPeticion error={sesion.errorSesion} reintentar={sesion.reintentar} />
-              <button type="button" className="secundaria" onClick={sesion.salir}>Salir</button>
-            </>
-          ) : <p role="status">Comprobando tu sesión…</p>}
-        </main>
-      ) : <LoginPage key={expirada} avisoInicial={expirada ? AVISO_VENCIMIENTO : null} alIngresar={sesion.ingresar} />}
+      {restaurando ? (
+        <main className="contenido-pagina"><p role="status">Comprobando tu sesión…</p></main>
+      ) : <LoginVista key={aviso?.texto} avisoInicial={aviso} />}
     </>
   )
 }

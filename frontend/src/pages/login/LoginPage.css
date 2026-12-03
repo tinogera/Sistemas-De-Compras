@@ -1,20 +1,66 @@
-.dividida { flex: 1; display: grid; grid-template-columns: 1.1fr 1fr; }
-.foto { position: relative; overflow: hidden; min-height: 160px; background: #322820; }
+.dividida { flex: 1; display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); }
+.foto {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  min-height: 160px;
+  background: var(--superficie);
+  border-right: 1px solid var(--linea);
+}
 .foto-imagen {
   position: absolute;
   inset: -6%;
   background: url('../../assets/deposito.webp') center / cover no-repeat;
   filter: saturate(.55) brightness(.78);
-  transform: translate(calc(var(--mx, 0) * -22px), calc(var(--my, 0) * -16px));
-  transition: transform .6s cubic-bezier(.2, .7, .2, 1);
 }
-.foto-tinte {
+.foto-tinte, .foto-brillo { position: absolute; inset: 0; }
+.foto-tinte { background: linear-gradient(0deg, var(--fondo), transparent 58%); }
+.foto-brillo {
+  background: radial-gradient(
+    ellipse at calc(50% + var(--mx, 0) * 18%) calc(45% + var(--my, 0) * 18%),
+    color-mix(in srgb, var(--naranja) 38%, transparent), transparent 55%
+  );
+  mix-blend-mode: soft-light;
+}
+.foto-tarjeta {
   position: absolute;
-  inset: 0;
-  background:
-    radial-gradient(ellipse at calc(50% + var(--mx, 0) * 18%) calc(45% + var(--my, 0) * 18%), #bb692640, transparent 55%),
-    linear-gradient(0deg, #1b1916, transparent 58%);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  border: 1px solid var(--borde-fuerte);
+  border-radius: var(--radio-card);
+  background: color-mix(in srgb, var(--superficie) 84%, transparent);
+  backdrop-filter: blur(8px);
+  box-shadow: 0 12px 32px #0006;
+  font-size: .875rem;
 }
+.foto-tarjeta strong, .foto-tarjeta small { display: block; }
+.foto-tarjeta small { color: var(--texto-2); font: .8rem var(--mono); margin-top: 4px; }
+.foto-tarjeta-icono {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: color-mix(in srgb, currentColor 16%, var(--superficie));
+}
+.foto-tarjeta-aprobada { top: 18%; left: 9%; }
+.foto-tarjeta-aprobada .foto-tarjeta-icono { color: var(--exito); }
+.foto-tarjeta-orden { top: 44%; right: 10%; }
+.foto-tarjeta-orden .foto-tarjeta-icono { color: var(--naranja); }
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .foto-imagen, .foto-tarjeta { transition: transform .6s cubic-bezier(.2, .7, .2, 1); }
+  .foto-imagen { transform: translate3d(calc(var(--mx, 0) * -22px), calc(var(--my, 0) * -16px), 0); }
+  .foto-tarjeta-aprobada { transform: translate3d(calc(var(--mx, 0) * 34px), calc(var(--my, 0) * 26px), 0); }
+  .foto-tarjeta-orden { transform: translate3d(calc(var(--mx, 0) * 52px), calc(var(--my, 0) * 40px), 0); }
+}
+@media (hover: none), (prefers-reduced-motion: reduce) {
+  .foto-brillo { --mx: 0; --my: 0; }
+}
+
 .foto p {
   position: absolute;
   left: clamp(20px, 4vw, 56px);
@@ -23,25 +69,25 @@
   font-size: clamp(22px, 2.3vw, 36px);
   font-weight: 800;
 }
-.foto span { color: #efb573; }
+.foto p span { color: var(--naranja); }
 .escena { display: grid; place-items: center; padding: 56px 24px 72px; overflow: clip; }
 .contenido { width: min(420px, 100%); }
 .cabecera { text-align: center; margin-bottom: 28px; }
 .cabecera h1 span, .cabecera p { color: var(--apagado); }
 .cabecera p { margin-top: 10px; line-height: 1.5; }
-.tarjeta { padding: 28px; background: var(--superficie); border: 1px solid #4a463f; border-radius: 8px; }
+.tarjeta { padding: 28px; background: var(--superficie); border: 1px solid var(--borde-fuerte); border-radius: var(--radio-card); }
 .login-tarjeta { box-shadow: 0 0 0 5px #ffffff08, 0 0 50px -14px #e08a3c98; }
 .ayuda { border-top: 1px solid var(--linea); padding-top: 16px; margin-top: 20px; text-align: center; color: var(--apagado); font-size: .875rem; line-height: 1.5; }
 
-@media (max-width: 960px) {
-  .dividida { grid-template-columns: 1fr; grid-template-rows: auto 1fr; }
-  .foto { min-height: 220px; }
+@media (max-width: 959px) {
+  .dividida { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; }
+  .foto { min-height: 220px; border-right: 0; border-bottom: 1px solid var(--linea); }
+  .foto-tarjeta-aprobada { top: 20px; left: 20px; }
+  .foto-tarjeta-orden { display: none; }
 }
 @media (max-width: 480px) {
   .foto { min-height: 160px; }
+  .foto-tarjeta { display: none; }
   .escena { padding: 32px 18px 48px; }
   .tarjeta { padding: 22px 18px; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .foto-imagen { transform: none; transition: none; }
 }

@@ -7,6 +7,7 @@ import com.Sistem.Solicitude_Compra.auth.web.UsuarioLogin;
 import com.Sistem.Solicitude_Compra.compartido.errores.CredencialesInvalidasException;
 import com.Sistem.Solicitude_Compra.compartido.errores.CuentaBloqueadaException;
 import com.Sistem.Solicitude_Compra.compartido.errores.ErrorNegocioException;
+import com.Sistem.Solicitude_Compra.compartido.errores.UsuarioDesactivadoException;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.oauth2.jose.jws.MacAlgorithm;
@@ -42,12 +43,17 @@ public class LoginService {
     public LoginResponse login(String email, String password) {
         Usuario u = usuarios.findByEmailIgnoreCase(email).orElse(null);
         boolean claveOk = encoder.matches(password, u != null ? u.getPasswordHash() : hashRelleno);
+        boolean activo = u != null && Boolean.TRUE.equals(u.getActivo());
+        if (u != null && !activo && claveOk) {
+            throw new UsuarioDesactivadoException();
+        }
+
         Instant ahora = Instant.now();
-        if (u != null && u.estaBloqueado(ahora)) {
+        if (activo && u.estaBloqueado(ahora)) {
             long minutos = Duration.between(ahora, u.getBloqueadoHasta()).toMinutes() + 1;
             throw new CuentaBloqueadaException(minutos);
         }
-        if (u == null || !Boolean.TRUE.equals(u.getActivo()) || !claveOk) {
+        if (!activo || !claveOk) {
             if (u != null) {
                 u.registrarFallo(ahora);
             }

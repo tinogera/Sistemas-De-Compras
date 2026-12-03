@@ -8,7 +8,7 @@ import RutaProtegida from './auth/RutaProtegida.jsx'
 import DetallePendiente from './components/DetallePendiente.jsx'
 import Layout from './components/Layout.jsx'
 import PaginaEstado from './components/PaginaEstado.jsx'
-import { useSession } from './features/auth/useSession.js'
+import { useAuth } from './auth/useAuth.js'
 import Inicio from './pages/Inicio.jsx'
 import Login from './pages/Login.jsx'
 
@@ -37,15 +37,15 @@ const rutasPendientes = [
 ]
 
 export default function App() {
-  const sesion = useSession()
+  const { usuario, restaurando } = useAuth()
 
   return (
     <BrowserRouter>
       <Routes>
         <Route path="/" element={<Navigate to="/inicio" replace />} />
-        <Route path="/login" element={<Login sesion={sesion} />} />
-        <Route element={<RutaProtegida sesion={sesion} />}>
-          <Route element={sesion.usuario && <Layout key={sesion.usuario.id} usuario={sesion.usuario} salir={sesion.salir} />}>
+        <Route path="/login" element={<Login />} />
+        <Route element={<RutaProtegida />}>
+          <Route element={usuario && <Layout key={usuario.id} />}>
             <Route path="/inicio" element={<Inicio />} />
             {rutasPendientes.map(([acceso, ruta = acceso.ruta, titulo = acceso.titulo, cargar]) => {
               const enlaces = acceso === accesos.catalogo ? catalogo.filter((pagina) => pagina.ruta !== ruta) : []
@@ -54,15 +54,15 @@ export default function App() {
                 : <PaginaEstado tipo="obra" seccion={titulo} enlaces={enlaces} />
               return (
                 <Route key={ruta} path={ruta} element={
-                  <RutaProtegida sesion={sesion} roles={acceso.roles} seccion={titulo}>{pantalla}</RutaProtegida>
+                  <RutaProtegida roles={acceso.roles} seccion={titulo}>{pantalla}</RutaProtegida>
                 } />
               )
             })}
             <Route path="/sin-permiso" element={<SinPermiso />} />
-            {sesion.usuario && <Route path="*" element={<PaginaEstado tipo={404} />} />}
+            {usuario && <Route path="*" element={<PaginaEstado tipo={404} />} />}
           </Route>
         </Route>
-        <Route path="*" element={sesion.restaurando ? <RutaProtegida sesion={sesion} /> : <PaginaEstado tipo={404} />} />
+        <Route path="*" element={restaurando ? <RutaProtegida /> : <PaginaEstado tipo={404} />} />
       </Routes>
     </BrowserRouter>
   )

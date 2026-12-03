@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link, NavLink, Outlet, useLocation } from 'react-router'
 import { accesos, accesosDelRol, titulosRol } from '../auth/accesos.js'
 import { iniciales } from '../utils/formato.js'
+import { useAuth } from '../auth/useAuth.js'
 import { useResumenInicio } from './useResumenInicio.js'
 import './Layout.css'
 
@@ -20,7 +21,8 @@ function Menu({ entradas, apertura, contadores, cerrar, pathname }) {
   )
 }
 
-export default function Layout({ usuario, salir }) {
+export default function Layout() {
+  const { usuario, logout } = useAuth()
   const { pathname } = useLocation()
   const [menuEnRuta, setMenuEnRuta] = useState(null)
   const menuAbierto = menuEnRuta === pathname
@@ -45,7 +47,7 @@ export default function Layout({ usuario, salir }) {
               <strong>{usuario.nombre}</strong>
               <small>{[titulosRol[usuario.rol] ?? usuario.rol, usuario.sectorNombre].filter(Boolean).join(' · ')}</small>
             </span>
-            <button className="secundaria" type="button" onClick={salir}>Salir</button>
+            <button className="secundaria" type="button" onClick={logout}>Salir</button>
           </div>
         </div>
       </header>
