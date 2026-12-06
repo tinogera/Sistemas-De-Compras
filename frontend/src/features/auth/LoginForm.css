@@ -1,0 +1,32 @@
+.login-form { display: grid; gap: 18px; }
+.campo { display: grid; gap: 6px; }
+.login-form label { color: #ddd5c9; font-size: .875rem; font-weight: 600; }
+.login-form input {
+  width: 100%;
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: 3px;
+  border: 1px solid #60594e;
+  background: #1b1916;
+  color: inherit;
+}
+.login-form input::placeholder { color: #b0a699; }
+.login-form input[aria-invalid="true"] { border-color: #f08a7e; }
+.clave { display: grid; grid-template-columns: minmax(0, 1fr) auto; }
+.clave input { grid-area: 1 / 1 / 2 / 3; padding-right: 90px; }
+.mostrar { grid-area: 1 / 2; z-index: 1; margin: 4px; border: 0; border-radius: 3px; padding: 0 8px; color: #ddd5c9; background: transparent; font-size: .875rem; }
+.mostrar:hover { background: #37322a; }
+.clave-ayuda:empty { display: none; }
+.error-campo, .mayus { font-size: .875rem; }
+.error-campo { color: #f08a7e; }
+.aviso { margin-bottom: 18px; padding: 12px; border: 1px solid currentColor; border-radius: 6px; }
+.aviso.error { color: #ffc5bf; background: #402922; }
+.aviso.conexion { color: #f7cc91; background: #3c3020; }
+.accion,
+.mayus { color: #efb573; }
+.spinner { width: 16px; height: 16px; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: girar .7s linear infinite; }
+@keyframes girar { to { transform: rotate(360deg); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .spinner { animation: none; }
+}

@@ -16,9 +16,13 @@ public final class GestionItemSpecs {
     private GestionItemSpecs() {
     }
 
-    public static Specification<GestionItem> bandeja(Long encargadoId, Short prioridad, boolean paraComprar) {
+    public static Specification<GestionItem> bandeja(Long encargadoId, Short prioridad, boolean paraComprar,
+                                                      EstadoGestion estado) {
         List<Specification<GestionItem>> filtros = new ArrayList<>();
         filtros.add(enBandeja());
+        if (estado != null) {
+            filtros.add((root, query, cb) -> cb.equal(root.get("estado"), estado));
+        }
         if (encargadoId != null) {
             filtros.add(conEncargado(encargadoId));
         }

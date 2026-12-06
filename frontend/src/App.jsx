@@ -1,122 +1,69 @@
-import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import './App.css'
+import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router'
+import { obtenerAprobacion } from './api/aprobaciones.js'
+import { obtenerGestionItem } from './api/compras.js'
+import { obtenerOrden } from './api/ordenes.js'
+import { obtenerSolicitud } from './api/solicitudes.js'
+import { accesos } from './auth/accesos.js'
+import RutaProtegida from './auth/RutaProtegida.jsx'
+import DetallePendiente from './components/DetallePendiente.jsx'
+import Layout from './components/Layout.jsx'
+import PaginaEstado from './components/PaginaEstado.jsx'
+import { useAuth } from './auth/useAuth.js'
+import Inicio from './pages/Inicio.jsx'
+import Login from './pages/Login.jsx'
 
-function App() {
-  const [count, setCount] = useState(0)
-
-  return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.jsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
-
-      <div className="ticks"></div>
-
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
-
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
-  )
+function SinPermiso() {
+  const { state } = useLocation()
+  return <PaginaEstado tipo={403} estado={state} texto={state?.texto} />
 }
 
-export default App
+const catalogo = [
+  { ruta: '/catalogo/categorias', titulo: 'Categorías' },
+  { ruta: '/catalogo/proveedores', titulo: 'Proveedores' },
+]
+
+const rutasPendientes = [
+  [accesos.solicitudes], [accesos.nueva],
+  [accesos.solicitudes, '/solicitudes/:id', 'Detalle de la solicitud', obtenerSolicitud],
+  [accesos.aprobaciones],
+  [accesos.aprobaciones, '/aprobaciones/items/:itemId', 'Detalle de aprobación', obtenerAprobacion],
+  [accesos.bandeja],
+  [accesos.bandeja, '/bandeja/:itemId', 'Gestión del ítem', obtenerGestionItem],
+  [accesos.ordenes],
+  [accesos.ordenes, '/ordenes/:id', 'Detalle de la orden', obtenerOrden],
+  [accesos.catalogo, '/catalogo/proveedores', 'Proveedores'],
+  [accesos.catalogo, '/catalogo/categorias', 'Categorías'],
+  [accesos.usuarios], [accesos.sectores], [accesos.reglas], [accesos.reportes],
+]
+
+export default function App() {
+  const { usuario, restaurando } = useAuth()
+
+  return (
+    <BrowserRouter>
+      <Routes>
+        <Route path="/" element={<Navigate to="/inicio" replace />} />
+        <Route path="/login" element={<Login />} />
+        <Route element={<RutaProtegida />}>
+          <Route element={usuario && <Layout key={usuario.id} />}>
+            <Route path="/inicio" element={<Inicio />} />
+            {rutasPendientes.map(([acceso, ruta = acceso.ruta, titulo = acceso.titulo, cargar]) => {
+              const enlaces = acceso === accesos.catalogo ? catalogo.filter((pagina) => pagina.ruta !== ruta) : []
+              const pantalla = cargar
+                ? <DetallePendiente key={ruta} cargar={cargar} titulo={titulo} />
+                : <PaginaEstado tipo="obra" seccion={titulo} enlaces={enlaces} />
+              return (
+                <Route key={ruta} path={ruta} element={
+                  <RutaProtegida roles={acceso.roles} seccion={titulo}>{pantalla}</RutaProtegida>
+                } />
+              )
+            })}
+            <Route path="/sin-permiso" element={<SinPermiso />} />
+            {usuario && <Route path="*" element={<PaginaEstado tipo={404} />} />}
+          </Route>
+        </Route>
+        <Route path="*" element={restaurando ? <RutaProtegida /> : <PaginaEstado tipo={404} />} />
+      </Routes>
+    </BrowserRouter>
+  )
+}
