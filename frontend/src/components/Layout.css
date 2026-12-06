@@ -1,0 +1,75 @@
+.nav { border-bottom: 1px solid var(--borde); }
+.nav-interior {
+  max-width: 1440px;
+  min-height: 66px;
+  margin: auto;
+  padding: 0 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+}
+.logo { display: inline-flex; gap: 10px; align-items: center; text-decoration: none; font-weight: 800; }
+.logo span {
+  width: 22px;
+  height: 22px;
+  border-radius: var(--radio);
+  background: var(--texto);
+  box-shadow: inset -6px -6px var(--naranja);
+}
+.menu-principal { display: flex; align-items: center; gap: 5px; margin-right: auto; }
+.menu-principal a {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 8px;
+  border-radius: var(--radio);
+  color: var(--texto-2);
+  text-decoration: none;
+  white-space: nowrap;
+  font-size: .875rem;
+}
+.menu-principal a:first-child { margin-right: 8px; position: relative; }
+.menu-principal a:first-child::after {
+  position: absolute;
+  right: -8px;
+  height: 20px;
+  border-right: 1px solid var(--borde);
+  content: '';
+}
+.menu-principal a:hover { background: var(--superficie-2); }
+.menu-principal a.active, .menu-principal a.activo { color: var(--naranja); background: var(--superficie); font-weight: 700; }
+.icono-inicio { font-size: 1.1rem; }
+.contador { padding: 2px 6px; border-radius: var(--radio); background: var(--superficie-2); font: 600 .8rem var(--mono); color: var(--texto); }
+.cuenta { display: flex; align-items: center; gap: 10px; margin-left: auto; }
+.cuenta-texto { display: grid; gap: 3px; font-size: .875rem; }
+.cuenta-texto small { color: var(--apagado); font-size: .8rem; }
+.avatar {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  flex: none;
+  border: 1px solid var(--borde);
+  border-radius: 50%;
+  background: var(--superficie);
+  font: 600 .8rem var(--mono);
+}
+.menu-toggle { display: none; }
+
+@media (max-width: 1180px) {
+  .nav-interior { flex-wrap: wrap; padding: 12px 18px; gap: 12px; }
+  .menu-toggle { display: inline-block; }
+  .menu-principal { display: none; order: 1; flex-basis: 100%; flex-wrap: wrap; }
+  .menu-principal.abierto { display: flex; }
+}
+@media (max-width: 640px) {
+  .nav-interior { padding-inline: 12px; gap: 8px; }
+  .cuenta { gap: 6px; }
+  .cuenta .secundaria, .menu-toggle { padding-inline: 8px; }
+  .cuenta-texto { max-width: min(22vw, 155px); }
+  .cuenta-texto strong, .cuenta-texto small { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+}
+@media (max-width: 370px) {
+  .cuenta .avatar { display: none; }
+}

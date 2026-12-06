@@ -118,8 +118,10 @@ class AuthControllerTest {
         mockMvc.perform(post("/api/v1/auth/login")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(cuerpoLogin(EMAIL, CLAVE)))
-                .andExpect(status().isUnauthorized())
-                .andExpect(jsonPath("$.codigo").value("CREDENCIALES_INVALIDAS"));
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.codigo").value("USUARIO_DESACTIVADO"))
+                .andExpect(jsonPath("$.mensaje").value("Tu usuario está desactivado"))
+                .andExpect(jsonPath("$.token").doesNotExist());
     }
 
     @Test

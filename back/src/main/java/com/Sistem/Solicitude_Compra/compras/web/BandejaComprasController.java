@@ -4,6 +4,7 @@ import com.Sistem.Solicitude_Compra.compartido.seguridad.UsuarioActual;
 import com.Sistem.Solicitude_Compra.compartido.tipos.Urgencia;
 import com.Sistem.Solicitude_Compra.compartido.web.Pagina;
 import com.Sistem.Solicitude_Compra.compras.dominio.Cotizacion;
+import com.Sistem.Solicitude_Compra.compras.dominio.EstadoGestion;
 import com.Sistem.Solicitude_Compra.compras.servicio.BandejaComprasService;
 import com.Sistem.Solicitude_Compra.compras.servicio.GestionComprasService;
 import jakarta.validation.Valid;
@@ -47,8 +48,9 @@ public class BandejaComprasController {
             @RequestParam(required = false) Boolean asignadosAMi,
             @RequestParam(required = false) Urgencia urgencia,
             @RequestParam(required = false) Boolean paraComprar,
+            @RequestParam(required = false) EstadoGestion estado,
             Pageable pageable) {
-        return Pagina.de(bandeja.listar(asignadosAMi, urgencia, paraComprar, usuarioActual.id(), pageable));
+        return Pagina.de(bandeja.listar(asignadosAMi, urgencia, paraComprar, estado, usuarioActual.id(), pageable));
     }
 
     @GetMapping("/{itemId}")
