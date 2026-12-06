@@ -18,6 +18,7 @@ import com.Sistem.Solicitude_Compra.auth.dominio.Usuario;
 import com.Sistem.Solicitude_Compra.auth.repositorio.UsuarioRepository;
 import com.Sistem.Solicitude_Compra.compartido.errores.CredencialesInvalidasException;
 import com.Sistem.Solicitude_Compra.compartido.errores.CuentaBloqueadaException;
+import com.Sistem.Solicitude_Compra.compartido.errores.UsuarioDesactivadoException;
 
 class LoginServiceTest {
 
@@ -40,14 +41,15 @@ class LoginServiceTest {
     }
 
     @Test
-    void usuarioInactivoIgualCorreBcrypt() {
+    void usuarioInactivoSoloSeInformaDespuesDeValidarLaClave() {
         Usuario inactivo = new Usuario();
         inactivo.setActivo(false);
         inactivo.setPasswordHash("hash-real");
         when(usuarios.findByEmailIgnoreCase("baja@empresa.com")).thenReturn(Optional.of(inactivo));
         when(encoder.matches("clave", "hash-real")).thenReturn(true);
 
-        assertThrows(CredencialesInvalidasException.class, () -> service.login("baja@empresa.com", "clave"));
+        assertThrows(CredencialesInvalidasException.class, () -> service.login("baja@empresa.com", "mala"));
+        assertThrows(UsuarioDesactivadoException.class, () -> service.login("baja@empresa.com", "clave"));
 
         verify(encoder).matches("clave", "hash-real");
     }

@@ -1,0 +1,29 @@
+.pagina-estado { width: min(100%, 760px); margin: 0 auto; padding: 64px 24px; }
+.estado-tarjeta {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  padding: clamp(22px, 5vw, 48px);
+  border: 1px solid var(--borde);
+  border-radius: var(--radio-card);
+  background: var(--superficie);
+  box-shadow: 0 0 48px -28px var(--naranja);
+}
+.estado-codigo {
+  position: absolute;
+  z-index: -1;
+  right: 16px;
+  top: 0;
+  color: var(--linea);
+  font: 700 clamp(5rem, 18vw, 10rem)/1 var(--mono);
+}
+.estado-tarjeta p { margin-top: 12px; color: var(--texto-2); }
+.estado-tarjeta code { display: inline-block; margin-top: 12px; overflow-wrap: anywhere; color: var(--apagado); font-family: var(--mono); }
+.estado-acciones, .estado-atajos div { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 24px; }
+.estado-atajos { margin-top: 32px; }
+.estado-atajos h2 { font-size: 1rem; }
+.estado-atajos div { margin-top: 12px; }
+.estado-atajos a { padding: 6px 10px; background: var(--superficie); border: 1px solid var(--borde); border-radius: var(--radio); }
+@media (max-width: 480px) {
+  .estado-acciones { flex-direction: column; text-align: center; }
+}
