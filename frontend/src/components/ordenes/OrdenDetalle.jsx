@@ -2,7 +2,7 @@ import EstadoBadge from './EstadoBadge';
 import Icon from './Icon';
 import OrdenDocumento from './OrdenDocumento';
 import Recorrido from './Recorrido';
-import { useDialogo } from '../hooks/useDialogo';
+import { useDialogo } from '../../hooks/useDialogo';
 import { NF, fmtF, fmtH, hace } from '../../utils/formato';
 import { demorada } from '../../utils/ordenes';
 

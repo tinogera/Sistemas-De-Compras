@@ -11,6 +11,7 @@ import PaginaEstado from './components/PaginaEstado.jsx'
 import { useAuth } from './auth/useAuth.js'
 import Inicio from './pages/Inicio.jsx'
 import Login from './pages/Login.jsx'
+import Ordenes from "./pages/encargado/Ordenes.jsx"
 
 function SinPermiso() {
   const { state } = useLocation()
@@ -44,6 +45,7 @@ export default function App() {
       <Routes>
         <Route path="/" element={<Navigate to="/inicio" replace />} />
         <Route path="/login" element={<Login />} />
+        <Route path="/encargado" element={<Ordenes />} />
         <Route element={<RutaProtegida />}>
           <Route element={usuario && <Layout key={usuario.id} />}>
             <Route path="/inicio" element={<Inicio />} />

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
-import * as api from '../../utils/api';
-import { normalizarOrden } from '../../utils/ordenes';
+import * as api from '../utils/api';
+import { normalizarOrden } from '../utils/ordenes';
 
 /**
  * Carga las órdenes con fetch y expone la acción de marcar como enviada.

@@ -14,7 +14,7 @@ import { useOrdenes } from '../../hooks/useOrdenes';
 import { useToasts } from '../../hooks/useToasts';
 import * as api from '../../utils/api';
 
-import { calcularResumen, filtrarOrdenes } from './lib/ordenes';
+import { calcularResumen, filtrarOrdenes } from '../../utils/ordenes';
 
 const POR_PAGINA = 8;
 const FILTROS_INICIALES = { tab: 'GENERADA', buscar: '', prov: '', mon: '' };
