@@ -11,6 +11,8 @@ import PaginaEstado from './components/PaginaEstado.jsx'
 import { useAuth } from './auth/useAuth.js'
 import Inicio from './pages/Inicio.jsx'
 import Login from './pages/Login.jsx'
+import Sectores from './pages/admin/Sectores.jsx'
+import Usuarios from './pages/admin/Usuarios.jsx'
 
 function SinPermiso() {
   const { state } = useLocation()
@@ -20,6 +22,11 @@ function SinPermiso() {
 const catalogo = [
   { ruta: '/catalogo/categorias', titulo: 'Categorías' },
   { ruta: '/catalogo/proveedores', titulo: 'Proveedores' },
+]
+
+const rutasAdmin = [
+  [accesos.usuarios, <Usuarios />],
+  [accesos.sectores, <Sectores />],
 ]
 
 const rutasPendientes = [
@@ -33,37 +40,42 @@ const rutasPendientes = [
   [accesos.ordenes, '/ordenes/:id', 'Detalle de la orden', obtenerOrden],
   [accesos.catalogo, '/catalogo/proveedores', 'Proveedores'],
   [accesos.catalogo, '/catalogo/categorias', 'Categorías'],
-  [accesos.usuarios], [accesos.sectores], [accesos.reglas], [accesos.reportes],
+  [accesos.reglas], [accesos.reportes],
 ]
 
 export default function App() {
   const { usuario, restaurando } = useAuth()
 
   return (
-    <BrowserRouter>
-      <Routes>
-        <Route path="/" element={<Navigate to="/inicio" replace />} />
-        <Route path="/login" element={<Login />} />
-        <Route element={<RutaProtegida />}>
-          <Route element={usuario && <Layout key={usuario.id} />}>
-            <Route path="/inicio" element={<Inicio />} />
-            {rutasPendientes.map(([acceso, ruta = acceso.ruta, titulo = acceso.titulo, cargar]) => {
-              const enlaces = acceso === accesos.catalogo ? catalogo.filter((pagina) => pagina.ruta !== ruta) : []
-              const pantalla = cargar
-                ? <DetallePendiente key={ruta} cargar={cargar} titulo={titulo} />
-                : <PaginaEstado tipo="obra" seccion={titulo} enlaces={enlaces} />
-              return (
-                <Route key={ruta} path={ruta} element={
-                  <RutaProtegida roles={acceso.roles} seccion={titulo}>{pantalla}</RutaProtegida>
-                } />
-              )
-            })}
-            <Route path="/sin-permiso" element={<SinPermiso />} />
-            {usuario && <Route path="*" element={<PaginaEstado tipo={404} />} />}
+      <BrowserRouter>
+        <Routes>
+          <Route path="/" element={<Navigate to="/inicio" replace />} />
+          <Route path="/login" element={<Login />} />
+          <Route element={<RutaProtegida />}>
+            <Route element={usuario && <Layout key={usuario.id} />}>
+              <Route path="/inicio" element={<Inicio />} />
+              {rutasPendientes.map(([acceso, ruta = acceso.ruta, titulo = acceso.titulo, cargar]) => {
+                const enlaces = acceso === accesos.catalogo ? catalogo.filter((pagina) => pagina.ruta !== ruta) : []
+                const pantalla = cargar
+                    ? <DetallePendiente key={ruta} cargar={cargar} titulo={titulo} />
+                    : <PaginaEstado tipo="obra" seccion={titulo} enlaces={enlaces} />
+                return (
+                    <Route key={ruta} path={ruta} element={
+                      <RutaProtegida roles={acceso.roles} seccion={titulo}>{pantalla}</RutaProtegida>
+                    } />
+                )
+              })}
+              {rutasAdmin.map(([acceso, pantalla]) => (
+                  <Route key={acceso.ruta} path={acceso.ruta} element={
+                    <RutaProtegida roles={acceso.roles} seccion={acceso.titulo}>{pantalla}</RutaProtegida>
+                  } />
+              ))}
+              <Route path="/sin-permiso" element={<SinPermiso />} />
+              {usuario && <Route path="*" element={<PaginaEstado tipo={404} />} />}
+            </Route>
           </Route>
-        </Route>
-        <Route path="*" element={restaurando ? <RutaProtegida /> : <PaginaEstado tipo={404} />} />
-      </Routes>
-    </BrowserRouter>
+          <Route path="*" element={restaurando ? <RutaProtegida /> : <PaginaEstado tipo={404} />} />
+        </Routes>
+      </BrowserRouter>
   )
 }
