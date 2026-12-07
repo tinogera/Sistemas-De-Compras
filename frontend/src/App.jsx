@@ -11,6 +11,7 @@ import PaginaEstado from './components/PaginaEstado.jsx'
 import { useAuth } from './auth/useAuth.js'
 import Inicio from './pages/Inicio.jsx'
 import Login from './pages/Login.jsx'
+import Reportes from './pages/reportes/Reportes.jsx'
 import Sectores from './pages/admin/Sectores.jsx'
 import Usuarios from './pages/admin/Usuarios.jsx'
 
@@ -70,6 +71,9 @@ export default function App() {
                     <RutaProtegida roles={acceso.roles} seccion={acceso.titulo}>{pantalla}</RutaProtegida>
                   } />
               ))}
+              <Route path={accesos.reportes.ruta} element={
+                <RutaProtegida roles={accesos.reportes.roles} seccion={accesos.reportes.titulo}><Reportes /></RutaProtegida>
+              } />
               <Route path="/sin-permiso" element={<SinPermiso />} />
               {usuario && <Route path="*" element={<PaginaEstado tipo={404} />} />}
             </Route>
