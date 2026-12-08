@@ -2,7 +2,6 @@ import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-route
 import { obtenerAprobacion } from './api/aprobaciones.js'
 import { obtenerGestionItem } from './api/compras.js'
 import { obtenerOrden } from './api/ordenes.js'
-import { obtenerSolicitud } from './api/solicitudes.js'
 import { accesos } from './auth/accesos.js'
 import RutaProtegida from './auth/RutaProtegida.jsx'
 import DetallePendiente from './components/DetallePendiente.jsx'
@@ -11,6 +10,14 @@ import PaginaEstado from './components/PaginaEstado.jsx'
 import { useAuth } from './auth/useAuth.js'
 import Inicio from './pages/Inicio.jsx'
 import Login from './pages/Login.jsx'
+<<<<<<< Updated upstream
+=======
+import Reportes from './pages/reportes/Reportes.jsx'
+import Sectores from './pages/admin/Sectores.jsx'
+import Usuarios from './pages/admin/Usuarios.jsx'
+import DetalleSolicitud from './pages/solicitudes/DetalleSolicitud.jsx'
+import NuevaSolicitud from './pages/solicitudes/NuevaSolicitud.jsx'
+>>>>>>> Stashed changes
 
 function SinPermiso() {
   const { state } = useLocation()
@@ -23,8 +30,7 @@ const catalogo = [
 ]
 
 const rutasPendientes = [
-  [accesos.solicitudes], [accesos.nueva],
-  [accesos.solicitudes, '/solicitudes/:id', 'Detalle de la solicitud', obtenerSolicitud],
+  [accesos.solicitudes],
   [accesos.aprobaciones],
   [accesos.aprobaciones, '/aprobaciones/items/:itemId', 'Detalle de aprobación', obtenerAprobacion],
   [accesos.bandeja],
@@ -40,6 +46,7 @@ export default function App() {
   const { usuario, restaurando } = useAuth()
 
   return (
+<<<<<<< Updated upstream
     <BrowserRouter>
       <Routes>
         <Route path="/" element={<Navigate to="/inicio" replace />} />
@@ -60,6 +67,43 @@ export default function App() {
             })}
             <Route path="/sin-permiso" element={<SinPermiso />} />
             {usuario && <Route path="*" element={<PaginaEstado tipo={404} />} />}
+=======
+      <BrowserRouter>
+        <Routes>
+          <Route path="/" element={<Navigate to="/inicio" replace />} />
+          <Route path="/login" element={<Login />} />
+          <Route element={<RutaProtegida />}>
+            <Route element={usuario && <Layout key={usuario.id} />}>
+              <Route path="/inicio" element={<Inicio />} />
+              {rutasPendientes.map(([acceso, ruta = acceso.ruta, titulo = acceso.titulo, cargar]) => {
+                const enlaces = acceso === accesos.catalogo ? catalogo.filter((pagina) => pagina.ruta !== ruta) : []
+                const pantalla = cargar
+                    ? <DetallePendiente key={ruta} cargar={cargar} titulo={titulo} />
+                    : <PaginaEstado tipo="obra" seccion={titulo} enlaces={enlaces} />
+                return (
+                    <Route key={ruta} path={ruta} element={
+                      <RutaProtegida roles={acceso.roles} seccion={titulo}>{pantalla}</RutaProtegida>
+                    } />
+                )
+              })}
+              {rutasAdmin.map(([acceso, pantalla]) => (
+                  <Route key={acceso.ruta} path={acceso.ruta} element={
+                    <RutaProtegida roles={acceso.roles} seccion={acceso.titulo}>{pantalla}</RutaProtegida>
+                  } />
+              ))}
+              <Route path="/solicitudes/:id" element={
+                <RutaProtegida roles={accesos.solicitudes.roles} seccion="Detalle de la solicitud"><DetalleSolicitud /></RutaProtegida>
+              } />
+              <Route path={accesos.nueva.ruta} element={
+                <RutaProtegida roles={accesos.nueva.roles} seccion={accesos.nueva.titulo}><NuevaSolicitud /></RutaProtegida>
+              } />
+              <Route path={accesos.reportes.ruta} element={
+                <RutaProtegida roles={accesos.reportes.roles} seccion={accesos.reportes.titulo}><Reportes /></RutaProtegida>
+              } />
+              <Route path="/sin-permiso" element={<SinPermiso />} />
+              {usuario && <Route path="*" element={<PaginaEstado tipo={404} />} />}
+            </Route>
+>>>>>>> Stashed changes
           </Route>
         </Route>
         <Route path="*" element={restaurando ? <RutaProtegida /> : <PaginaEstado tipo={404} />} />
