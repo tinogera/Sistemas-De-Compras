@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
-import * as api from '../utils/api';
+import * as api from '../api/ordenes';
+
 import { normalizarOrden } from '../utils/ordenes';
 
 /**
@@ -14,7 +15,7 @@ export function useOrdenes() {
   const cargar = useCallback(async ({ signal, silencioso = false } = {}) => {
     if (!silencioso) setEstado('cargando');
     try {
-      const crudas = await api.getOrdenes(signal);
+      const crudas = await api.listarOrdenes(signal);
       const lista = crudas.map(normalizarOrden);
       setOrdenes(lista);
       setAhora(new Date());
@@ -42,10 +43,10 @@ export function useOrdenes() {
   /**
    * @returns {Promise<{ok:true} | {ok:false, yaEnviada:true, orden?:object} | {ok:false, error:Error}>}
    */
-  const marcarEnviada = useCallback(
+  const marcarOrdenEnviada = useCallback(
     async (id) => {
       try {
-        await api.marcarEnviada(id);
+        await api.marcarOrdenEnviada(id);
         await cargar({ silencioso: true });
         return { ok: true };
       } catch (error) {
@@ -60,5 +61,5 @@ export function useOrdenes() {
     [cargar],
   );
 
-  return { ordenes, estado, ahora, recargar: cargar, marcarEnviada };
+  return { ordenes, estado, ahora, recargar: cargar, marcarOrdenEnviada };
 }

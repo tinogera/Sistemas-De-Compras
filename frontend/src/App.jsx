@@ -45,7 +45,6 @@ export default function App() {
       <Routes>
         <Route path="/" element={<Navigate to="/inicio" replace />} />
         <Route path="/login" element={<Login />} />
-        <Route path="/encargado" element={<Ordenes />} />
         <Route element={<RutaProtegida />}>
           <Route element={usuario && <Layout key={usuario.id} />}>
             <Route path="/inicio" element={<Inicio />} />

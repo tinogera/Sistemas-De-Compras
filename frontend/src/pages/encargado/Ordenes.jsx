@@ -12,7 +12,7 @@ import Resumen from '../../components/ordenes/Resumen';
 import ToastContainer from '../../components/ordenes/ToastContainer';
 import { useOrdenes } from '../../hooks/useOrdenes';
 import { useToasts } from '../../hooks/useToasts';
-import * as api from '../../utils/api';
+import * as api from '../../api/ordenes';
 
 import { calcularResumen, filtrarOrdenes } from '../../utils/ordenes';
 
@@ -28,7 +28,7 @@ export default function OrdenesPage({
   onVerItem = () => {},
   hrefBandeja = '/Ordenes',
 }) {
-  const { ordenes, estado, ahora, recargar, marcarEnviada } = useOrdenes();
+  const { ordenes, estado, ahora, recargar, marcarOrdenEnviada } = useOrdenes();
   const { toasts, toast, cerrar } = useToasts();
 
   const [filtros, setFiltros] = useState(FILTROS_INICIALES);
@@ -76,7 +76,7 @@ export default function OrdenesPage({
   }
 
   async function confirmarEnvio(id) {
-    const res = await marcarEnviada(id);
+    const res = await marcarOrdenEnviada(id);
     if (res.ok) {
       const orden = ordenes.find((o) => o.id === id);
       setAEnviarId(null);
