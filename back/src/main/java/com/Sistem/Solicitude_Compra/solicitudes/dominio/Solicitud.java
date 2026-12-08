@@ -6,6 +6,7 @@ import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
 import lombok.Getter;
 import lombok.Setter;
+import org.hibernate.annotations.Formula;
 import com.Sistem.Solicitude_Compra.compartido.tipos.Urgencia;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -31,6 +32,9 @@ public class Solicitud {
     @NotNull(message = "La urgencia es obligatoria")
     @Enumerated(EnumType.STRING)
     private Urgencia urgencia;
+
+    @Formula("case urgencia when 'ALTA' then 3 when 'MEDIA' then 2 else 1 end")
+    private Integer prioridadUrgencia;
     @NotNull(message = "La fecha necesaria es obligatoria")
     private LocalDate fechaNecesaria;
     private String observaciones;
@@ -44,6 +48,7 @@ public class Solicitud {
     private Long version;
 
     @OneToMany(mappedBy = "solicitud", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OrderBy("id ASC")
     @NotEmpty(message = "La solicitud necesita al menos un ítem")
     @Valid
     private List<Item> items = new ArrayList<>();

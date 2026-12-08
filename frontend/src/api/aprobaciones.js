@@ -4,8 +4,8 @@ export function listarAprobaciones(params) {
   return api('/aprobaciones', { params })
 }
 
-export function obtenerAprobacion(itemId) {
-  return api(`/aprobaciones/items/${itemId}`)
+export function obtenerAprobacion(itemId, signal) {
+  return api(`/aprobaciones/items/${itemId}`, { signal })
 }
 
 export function resumenAprobaciones() {

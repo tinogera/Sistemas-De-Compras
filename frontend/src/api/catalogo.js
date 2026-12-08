@@ -16,8 +16,8 @@ export function editarProveedor(id, datos) {
   return api(`/proveedores/${id}`, { method: 'PATCH', body: datos })
 }
 
-export function listarCategorias(params) {
-  return api('/categorias', { params })
+export function listarCategorias(params, signal) {
+  return api('/categorias', { params, signal })
 }
 
 export function confirmarCategoria(id, datos) {

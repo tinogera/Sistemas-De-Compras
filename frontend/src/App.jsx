@@ -2,7 +2,6 @@ import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-route
 import { obtenerAprobacion } from './api/aprobaciones.js'
 import { obtenerGestionItem } from './api/compras.js'
 import { obtenerOrden } from './api/ordenes.js'
-import { obtenerSolicitud } from './api/solicitudes.js'
 import { accesos } from './auth/accesos.js'
 import RutaProtegida from './auth/RutaProtegida.jsx'
 import DetallePendiente from './components/DetallePendiente.jsx'
@@ -11,6 +10,9 @@ import PaginaEstado from './components/PaginaEstado.jsx'
 import { useAuth } from './auth/useAuth.js'
 import Inicio from './pages/Inicio.jsx'
 import Login from './pages/Login.jsx'
+import DetalleSolicitud from './pages/solicitante/DetalleSolicitud.jsx'
+import MisSolicitudes from './pages/solicitante/MisSolicitudes.jsx'
+import NuevaSolicitud from './pages/solicitante/NuevaSolicitud.jsx'
 
 function SinPermiso() {
   const { state } = useLocation()
@@ -23,8 +25,6 @@ const catalogo = [
 ]
 
 const rutasPendientes = [
-  [accesos.solicitudes], [accesos.nueva],
-  [accesos.solicitudes, '/solicitudes/:id', 'Detalle de la solicitud', obtenerSolicitud],
   [accesos.aprobaciones],
   [accesos.aprobaciones, '/aprobaciones/items/:itemId', 'Detalle de aprobación', obtenerAprobacion],
   [accesos.bandeja],
@@ -47,6 +47,9 @@ export default function App() {
         <Route element={<RutaProtegida />}>
           <Route element={usuario && <Layout key={usuario.id} />}>
             <Route path="/inicio" element={<Inicio />} />
+            <Route path="/solicitudes" element={<MisSolicitudes />} />
+            <Route path="/solicitudes/nueva" element={<NuevaSolicitud />} />
+            <Route path="/solicitudes/:id" element={<DetalleSolicitud />} />
             {rutasPendientes.map(([acceso, ruta = acceso.ruta, titulo = acceso.titulo, cargar]) => {
               const enlaces = acceso === accesos.catalogo ? catalogo.filter((pagina) => pagina.ruta !== ruta) : []
               const pantalla = cargar
