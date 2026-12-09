@@ -11,7 +11,6 @@ import PaginaEstado from './components/PaginaEstado.jsx'
 import { useAuth } from './auth/useAuth.js'
 import Inicio from './pages/Inicio.jsx'
 import Login from './pages/Login.jsx'
-import Ordenes from "./pages/encargado/Ordenes.jsx"
 
 function SinPermiso() {
   const { state } = useLocation()
@@ -28,7 +27,6 @@ const rutasPendientes = [
   [accesos.solicitudes, '/solicitudes/:id', 'Detalle de la solicitud', obtenerSolicitud],
   [accesos.aprobaciones],
   [accesos.aprobaciones, '/aprobaciones/items/:itemId', 'Detalle de aprobación', obtenerAprobacion],
-  [accesos.bandeja],
   [accesos.bandeja, '/bandeja/:itemId', 'Gestión del ítem', obtenerGestionItem],
   [accesos.ordenes],
   [accesos.ordenes, '/ordenes/:id', 'Detalle de la orden', obtenerOrden],

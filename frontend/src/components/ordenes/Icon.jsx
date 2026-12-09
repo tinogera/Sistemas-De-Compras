@@ -9,6 +9,9 @@ const PATHS = {
   caja: (<><path d="M3 7l9-4 9 4v10l-9 4-9-4z" /><path d="M3 7l9 4 9-4M12 11v10" /></>),
   lupa: (<><circle cx="11" cy="11" r="6" /><path d="M20 20l-4.5-4.5" /></>),
   orden: <path d="M7 4v16M3 16l4 4 4-4M17 20V4M13 8l4-4 4 4" />,
+  vacio: <circle cx="12" cy="12" r="8" strokeDasharray="3 3" />,
+  mas: <path d="M12 5v14M5 12h14" />,
+  sinResultados: (<><circle cx="11" cy="11" r="7" /><path d="M20 20l-3.5-3.5M8.5 11h5" /></>),
 };
 
 export default function Icon({ name }) {

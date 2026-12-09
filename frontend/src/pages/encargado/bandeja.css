@@ -1,0 +1,31 @@
+/* =========================================================
+   Pantalla: Bandeja
+   Reutiliza los tokens y componentes de ordenes.css; acá solo lo propio de Bandeja.
+   Las columnas usan data-c="b-…" para no chocar con las reglas de celular de Órdenes.
+   ========================================================= */
+.bandeja .resumen { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.bandeja .dato:disabled { cursor: default; }
+.bandeja .dato:disabled:hover { border-color: var(--borde); }
+.dato--alerta .dato__num { color: var(--peligro); }
+
+.pestanias__punto { width: 8px; height: 8px; border-radius: 50%; background: var(--c); }
+
+@media (max-width: 1100px) {
+  .bandeja .tabla th[data-c="b-est"], .bandeja .tabla td[data-c="b-est"] { display: none; }
+}
+@media (max-width: 860px) {
+  .bandeja .resumen { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .bandeja .resumen .dato:last-child { grid-column: auto; }
+
+  .bandeja .tabla td[data-c="b-item"] { grid-column: 1 / -1; max-width: none; }
+  .bandeja .tabla td[data-c="b-urg"] { grid-column: 1; }
+  .bandeja .tabla td[data-c="b-fecha"] { grid-column: 2; justify-self: end; text-align: right; }
+  .bandeja .tabla td[data-c="b-precio"] { grid-column: 1; text-align: left; }
+  .bandeja .tabla th[data-c="b-est"], .bandeja .tabla td[data-c="b-est"] { display: block; grid-column: 2; justify-self: end; }
+  .bandeja .tabla td[data-c="b-enc"] { grid-column: 1; align-self: center; }
+  .bandeja .tabla td.celda-accion { grid-column: 2; text-align: right; width: auto; }
+
+  .bandeja .tabla tr.is-mia td:first-child { box-shadow: none; }
+  .bandeja .tabla tr.is-mia { box-shadow: inset 3px 0 0 var(--borde-fuerte); }
+}
+@media (prefers-reduced-motion: reduce) { .bandeja * { animation: none !important; transition: none !important; } }

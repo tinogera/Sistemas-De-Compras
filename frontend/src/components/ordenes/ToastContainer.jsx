@@ -5,7 +5,7 @@ export default function ToastContainer({ toasts, onCerrar }) {
     <div className="toasts" aria-live="polite">
       {toasts.map((t) => (
         <div key={t.id} className={`toast toast--${t.tipo}`}>
-          <Icon name={t.tipo === 'exito' ? 'check' : 'info'} />
+          <Icon name={{ exito: 'check', nuevo: 'mas' }[t.tipo] ?? 'info'} />
           <div>
             <b>{t.titulo}</b>
             {t.texto && <span>{t.texto}</span>}
