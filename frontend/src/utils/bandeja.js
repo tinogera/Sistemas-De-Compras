@@ -4,11 +4,7 @@ export const URGENCIAS = {
   BAJA: { clase: 'baja', etiqueta: 'Baja', orden: 3 },
 };
 
-/** El backend puede devolver un arreglo o una página ({ contenido: [...] }). */
-export function extraerLista(r) {
-  if (Array.isArray(r)) return r;
-  return r?.contenido ?? r?.content ?? r?.items ?? [];
-}
+export { extraerLista } from './paginas';
 
 // "2026-12-10" se interpreta en hora local (new Date('2026-12-10') lo corre un día en Argentina)
 function fechaLocal(valor) {

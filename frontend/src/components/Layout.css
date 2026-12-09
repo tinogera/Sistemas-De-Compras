@@ -73,3 +73,6 @@
 @media (max-width: 370px) {
   .cuenta .avatar { display: none; }
 }
+
+/* Categorías por revisar: amarillo */
+.contador--aviso { background: var(--aviso); color: var(--fondo); }

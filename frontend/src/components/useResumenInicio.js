@@ -4,12 +4,12 @@ import { listarCategorias } from '../api/catalogo.js'
 import { listarBandeja } from '../api/compras.js'
 import { listarOrdenes } from '../api/ordenes.js'
 
-export function useResumenInicio(rol, enInicio) {
+export function useResumenInicio(rol, consultarCompras) {
   const [aprobaciones, setAprobaciones] = useState({})
   const [compras, setCompras] = useState({})
   const [intento, setIntento] = useState(0)
   const consultaAprobaciones = rol === 'SOLICITANTE' || rol === 'SUPERVISOR'
-  const consultaCompras = rol === 'ENCARGADO' && enInicio
+  const consultaCompras = rol === 'ENCARGADO' && consultarCompras
 
   useEffect(() => {
     if (!consultaAprobaciones) return
@@ -52,6 +52,10 @@ export function useResumenInicio(rol, enInicio) {
     error: aprobaciones.error ?? compras.error,
     cargando: (consultaAprobaciones && !aprobaciones.datos && !aprobaciones.error)
       || (consultaCompras && !compras.error && compras.bandeja == null),
+    /** Vuelve a pedir los contadores sin vaciarlos (para después de una acción que los cambia). */
+    actualizar() {
+      setIntento((actual) => actual + 1)
+    },
     reintentar() {
       setAprobaciones({})
       setCompras({})
