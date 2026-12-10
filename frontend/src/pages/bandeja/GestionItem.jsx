@@ -121,7 +121,7 @@ function normalizarGestion(r) {
   const cantidad = Number(r.cantidad ?? 1)
   const crudas = Array.isArray(r.cotizaciones) ? r.cotizaciones : []
   const elegidaId = r.cotizacionElegidaId ?? r.cotizacionElegida?.id
-    ?? crudas.find((c) => ['SELECCIONADA', 'ELEGIDA'].includes(String(c.estado).toUpperCase()))?.id ?? null
+      ?? crudas.find((c) => ['SELECCIONADA', 'ELEGIDA'].includes(String(c.estado).toUpperCase()))?.id ?? null
   const aprob = String(r.estadoAprobacion ?? '').toUpperCase()
   const orden = r.orden ?? null
   return {
@@ -233,9 +233,9 @@ function Urgencia({ valor }) {
   const clave = String(valor ?? '').toLowerCase()
   if (!['alta', 'media', 'baja'].includes(clave)) return <span>—</span>
   return (
-    <span className={`urg urg--${clave}`}>
+      <span className={`urg urg--${clave}`}>
       <span className="urg__barras" aria-hidden="true"><i /><i /><i /></span>
-      {clave[0].toUpperCase() + clave.slice(1)}
+        {clave[0].toUpperCase() + clave.slice(1)}
     </span>
   )
 }
@@ -244,22 +244,22 @@ const Monto = ({ valor, moneda }) => <><span className="precio__mon">{moneda}</s
 
 function Aviso({ tipo, icono = 'aviso', titulo, children, acciones, suelto, role }) {
   return (
-    <div className={`aviso${tipo ? ` aviso--${tipo}` : ''}${suelto ? ' aviso--suelto' : ''}`} role={role}>
-      <Svg k={icono} />
-      <div className="aviso__cuerpo">
-        <strong>{titulo}</strong>
-        {children}
-        {acciones && <div className="aviso__acciones">{acciones}</div>}
+      <div className={`aviso${tipo ? ` aviso--${tipo}` : ''}${suelto ? ' aviso--suelto' : ''}`} role={role}>
+        <Svg k={icono} />
+        <div className="aviso__cuerpo">
+          <strong>{titulo}</strong>
+          {children}
+          {acciones && <div className="aviso__acciones">{acciones}</div>}
+        </div>
       </div>
-    </div>
   )
 }
 
 function Boton({ ocupado, textoOcupado, children, className, ...resto }) {
   return (
-    <button {...resto} className={className} aria-busy={ocupado || undefined} disabled={ocupado || resto.disabled}>
-      {ocupado ? <><span className="girador" aria-hidden="true" />{textoOcupado}</> : children}
-    </button>
+      <button {...resto} className={className} aria-busy={ocupado || undefined} disabled={ocupado || resto.disabled}>
+        {ocupado ? <><span className="girador" aria-hidden="true" />{textoOcupado}</> : children}
+      </button>
   )
 }
 
@@ -272,10 +272,10 @@ function Modal({ titulo, subtitulo, onCancelar, children }) {
     return () => { if (dialogo?.open) dialogo.close() }
   }, [])
   return (
-    <dialog ref={ref} className="modal" aria-labelledby={idTitulo} onCancel={(e) => { e.preventDefault(); onCancelar() }}>
-      <div className="modal__cab"><h2 id={idTitulo}>{titulo}</h2>{subtitulo && <p>{subtitulo}</p>}</div>
-      {children}
-    </dialog>
+      <dialog ref={ref} className="modal" aria-labelledby={idTitulo} onCancel={(e) => { e.preventDefault(); onCancelar() }}>
+        <div className="modal__cab"><h2 id={idTitulo}>{titulo}</h2>{subtitulo && <p>{subtitulo}</p>}</div>
+        {children}
+      </dialog>
   )
 }
 
@@ -299,8 +299,8 @@ function useAccion(onConflicto) {
 }
 
 const ErrorAccion = ({ error }) => (error
-  ? <Aviso tipo="error" icono="error" role="alert" titulo="No se pudo completar la acción">{error.mensaje ?? error.message} {error.codigo && <span className="codigo">{error.codigo}</span>}</Aviso>
-  : null)
+    ? <Aviso tipo="error" icono="error" role="alert" titulo="No se pudo completar la acción">{error.mensaje ?? error.message} {error.codigo && <span className="codigo">{error.codigo}</span>}</Aviso>
+    : null)
 
 function CampoError({ id, mensaje }) {
   return mensaje ? <span className="campo__error" id={`${id}-err`}>{mensaje}</span> : null
@@ -309,21 +309,21 @@ function CampoError({ id, mensaje }) {
 function SelectProveedor({ id, valor, onChange, proveedores, sugeridosIds, categoria, invalido, onReintentar }) {
   if (proveedores.todos === null && proveedores.sugeridos.length === 0) {
     return (
-      <div className="campo__ayuda" role="alert">
-        No se pudo cargar la lista de proveedores.{' '}
-        <button type="button" className="enlace" onClick={onReintentar}>Reintentar</button>
-      </div>
+        <div className="campo__ayuda" role="alert">
+          No se pudo cargar la lista de proveedores.{' '}
+          <button type="button" className="enlace" onClick={onReintentar}>Reintentar</button>
+        </div>
     )
   }
   const union = new Map([...(proveedores.todos ?? []), ...proveedores.sugeridos].map((p) => [p.id, p]))
   const sug = [...union.values()].filter((p) => sugeridosIds.has(p.id))
   const otros = [...union.values()].filter((p) => !sugeridosIds.has(p.id))
   return (
-    <select id={id} className="select" value={valor} aria-invalid={invalido || undefined} aria-describedby={invalido ? `${id}-err` : undefined} onChange={(e) => onChange(e.target.value)}>
-      <option value="">Elegí un proveedor…</option>
-      {sug.length > 0 && <optgroup label={`De ${categoria}`}>{sug.map((p) => <option key={p.id} value={p.id}>{p.razonSocial}</option>)}</optgroup>}
-      {otros.length > 0 && <optgroup label="Otros">{otros.map((p) => <option key={p.id} value={p.id}>{p.razonSocial}</option>)}</optgroup>}
-    </select>
+      <select id={id} className="select" value={valor} aria-invalid={invalido || undefined} aria-describedby={invalido ? `${id}-err` : undefined} onChange={(e) => onChange(e.target.value)}>
+        <option value="">Elegí un proveedor…</option>
+        {sug.length > 0 && <optgroup label={`De ${categoria}`}>{sug.map((p) => <option key={p.id} value={p.id}>{p.razonSocial}</option>)}</optgroup>}
+        {otros.length > 0 && <optgroup label="Otros">{otros.map((p) => <option key={p.id} value={p.id}>{p.razonSocial}</option>)}</optgroup>}
+      </select>
   )
 }
 
@@ -351,19 +351,19 @@ function Recorrido({ item, cadena }) {
     ['Comprar', item.estado === 'COMPRADO' ? `Comprado${item.ordenNumero ? ` · ${item.ordenNumero}` : ''}` : item.estadoAprobacion === 'APROBADA' ? 'Listo para comprar' : 'Bloqueado hasta aprobar'],
   ]
   return (
-    <ol className="recorrido" aria-label="Recorrido del ítem">
-      {textos.map(([titulo, sub], i) => {
-        let cls = i < idx ? 'is-hecho' : i === idx ? 'is-actual' : ''
-        if (p === 'rechazado') cls = i === 0 ? 'is-mal' : ''
-        const nodo = cls === 'is-hecho' ? <Svg k="check" /> : cls === 'is-mal' ? <Svg k="x" /> : i + 1
-        return (
-          <li key={titulo} className={cls} aria-current={cls === 'is-actual' ? 'step' : undefined}>
-            <span className="recorrido__nodo">{nodo}</span>
-            <span className="recorrido__txt"><strong>{titulo}</strong><span>{p === 'rechazado' && i === 0 ? 'Rechazado por el Encargado' : sub}</span></span>
-          </li>
-        )
-      })}
-    </ol>
+      <ol className="recorrido" aria-label="Recorrido del ítem">
+        {textos.map(([titulo, sub], i) => {
+          let cls = i < idx ? 'is-hecho' : i === idx ? 'is-actual' : ''
+          if (p === 'rechazado') cls = i === 0 ? 'is-mal' : ''
+          const nodo = cls === 'is-hecho' ? <Svg k="check" /> : cls === 'is-mal' ? <Svg k="x" /> : i + 1
+          return (
+              <li key={titulo} className={cls} aria-current={cls === 'is-actual' ? 'step' : undefined}>
+                <span className="recorrido__nodo">{nodo}</span>
+                <span className="recorrido__txt"><strong>{titulo}</strong><span>{p === 'rechazado' && i === 0 ? 'Rechazado por el Encargado' : sub}</span></span>
+              </li>
+          )
+        })}
+      </ol>
   )
 }
 
@@ -380,54 +380,54 @@ function BloqueCadena({ cadena, cargando, error, onReintentar, precioFijado }) {
     cuerpo = <div className="cadena__vacia">Todavía no hay cadena. Se arma sola cuando fijás el precio, según las reglas de aprobación.</div>
   } else if (!cadena && error) {
     cuerpo = (
-      <div className="cadena__vacia cadena__vacia--error" role="alert">
-        {error.status === 403 ? 'No tenés permiso para ver la cadena de aprobación.' : (error.mensaje ?? 'No se pudo cargar la cadena.')}
-        {error.status !== 403 && <button type="button" className="btn btn--secundario btn--chico" onClick={onReintentar}>Reintentar</button>}
-      </div>
+        <div className="cadena__vacia cadena__vacia--error" role="alert">
+          {error.status === 403 ? 'No tenés permiso para ver la cadena de aprobación.' : (error.mensaje ?? 'No se pudo cargar la cadena.')}
+          {error.status !== 403 && <button type="button" className="btn btn--secundario btn--chico" onClick={onReintentar}>Reintentar</button>}
+        </div>
     )
   } else if (!cadena) {
     cuerpo = cargando
-      ? <div className="cadena__vacia" role="status"><span className="esq" style={{ width: '60%', height: 12 }} /></div>
-      : <div className="cadena__vacia">Todavía no hay cadena. Se arma sola cuando fijás el precio, según las reglas de aprobación.</div>
+        ? <div className="cadena__vacia" role="status"><span className="esq" style={{ width: '60%', height: 12 }} /></div>
+        : <div className="cadena__vacia">Todavía no hay cadena. Se arma sola cuando fijás el precio, según las reglas de aprobación.</div>
   } else if (cadena.pasos.length === 0) {
     cuerpo = <div className="cadena__vacia">Este monto no necesita aprobación: podés comprarlo directamente.</div>
   } else {
     cuerpo = (
-      <>
-        <div className="cadena__cab">
-          <span className="cadena__regla">{cadena.regla && <>Regla: <b>{cadena.regla}</b></>}</span>
-          {cadena.estado === 'APROBADA' && <Badge clase="aprobada" icono="check" chico>Aprobada</Badge>}
-          {cadena.estado === 'EN_CURSO' && <Badge clase="curso" icono="reloj" chico>En curso</Badge>}
-          {cadena.estado === 'RECHAZADA' && <Badge clase="rechazado" icono="x" chico>Rechazada</Badge>}
-          {cadena.estado === 'CANCELADA' && <Badge clase="cancelado" icono="x" chico>Cancelada</Badge>}
-        </div>
-        <ol className="pasos">
-          {cadena.pasos.map(([orden, grupo]) => {
-            const hecho = grupo.every((g) => g.est === 'P_APROBADO')
-            const rechazado = grupo.some((g) => g.est === 'P_RECHAZADO')
-            const activo = grupo.some((g) => g.est === 'P_ACTIVO')
-            const clase = hecho ? 'paso--hecho' : rechazado ? 'paso--rechazado' : activo ? 'paso--activo' : ''
-            return (
-              <li key={orden} className={`paso ${clase}`.trim()}>
-                <span className="paso__nodo" aria-hidden="true">{hecho ? <Svg k="check" /> : rechazado ? <Svg k="x" /> : orden}</span>
-                <div>
-                  {grupo.length > 1 && <div className="paralelo">EN PARALELO · TIENEN QUE APROBAR TODOS</div>}
-                  <div className="paso__grupo">
-                    {grupo.map((g, i) => (
-                      <div key={i} className={`paso__caja${g.est === 'P_ACTIVO' ? ' paso__caja--activa' : ''}`}>
-                        <div className="paso__fila"><span className="paso__quien">{g.quien}</span><BadgePaso est={g.est} /></div>
-                        {g.est === 'P_APROBADO' && g.por && <div className="paso__det">{[g.por, g.cuando].filter(Boolean).join(' · ')}</div>}
-                        {g.est === 'P_ACTIVO' && g.tipo && <div className="paso__det">{g.tipo === 'ROL' ? 'Rol' : 'Sector'}</div>}
-                        {g.est === 'P_RECHAZADO' && g.motivo && <div className="paso__motivo">“{g.motivo}”</div>}
+        <>
+          <div className="cadena__cab">
+            <span className="cadena__regla">{cadena.regla && <>Regla: <b>{cadena.regla}</b></>}</span>
+            {cadena.estado === 'APROBADA' && <Badge clase="aprobada" icono="check" chico>Aprobada</Badge>}
+            {cadena.estado === 'EN_CURSO' && <Badge clase="curso" icono="reloj" chico>En curso</Badge>}
+            {cadena.estado === 'RECHAZADA' && <Badge clase="rechazado" icono="x" chico>Rechazada</Badge>}
+            {cadena.estado === 'CANCELADA' && <Badge clase="cancelado" icono="x" chico>Cancelada</Badge>}
+          </div>
+          <ol className="pasos">
+            {cadena.pasos.map(([orden, grupo]) => {
+              const hecho = grupo.every((g) => g.est === 'P_APROBADO')
+              const rechazado = grupo.some((g) => g.est === 'P_RECHAZADO')
+              const activo = grupo.some((g) => g.est === 'P_ACTIVO')
+              const clase = hecho ? 'paso--hecho' : rechazado ? 'paso--rechazado' : activo ? 'paso--activo' : ''
+              return (
+                  <li key={orden} className={`paso ${clase}`.trim()}>
+                    <span className="paso__nodo" aria-hidden="true">{hecho ? <Svg k="check" /> : rechazado ? <Svg k="x" /> : orden}</span>
+                    <div>
+                      {grupo.length > 1 && <div className="paralelo">EN PARALELO · TIENEN QUE APROBAR TODOS</div>}
+                      <div className="paso__grupo">
+                        {grupo.map((g, i) => (
+                            <div key={i} className={`paso__caja${g.est === 'P_ACTIVO' ? ' paso__caja--activa' : ''}`}>
+                              <div className="paso__fila"><span className="paso__quien">{g.quien}</span><BadgePaso est={g.est} /></div>
+                              {g.est === 'P_APROBADO' && g.por && <div className="paso__det">{[g.por, g.cuando].filter(Boolean).join(' · ')}</div>}
+                              {g.est === 'P_ACTIVO' && g.tipo && <div className="paso__det">{g.tipo === 'ROL' ? 'Rol' : 'Sector'}</div>}
+                              {g.est === 'P_RECHAZADO' && g.motivo && <div className="paso__motivo">“{g.motivo}”</div>}
+                            </div>
+                        ))}
                       </div>
-                    ))}
-                  </div>
-                </div>
-              </li>
-            )
-          })}
-        </ol>
-      </>
+                    </div>
+                  </li>
+              )
+            })}
+          </ol>
+        </>
     )
   }
   return <div><div className="sub">2 · Aprobación</div>{cuerpo}</div>
@@ -437,9 +437,9 @@ function BloqueCadena({ cadena, cargando, error, onReintentar, precioFijado }) {
    Cotizaciones
    ============================================================ */
 function FilaCotizacion({
-  c, item, barata, rapida, tope, hoy, nombre, puedeEditar, ocupado, nueva,
-  adjuntosIniciales, cargarAdjuntos, onElegir, onQuitar, onAdjuntos, onErrorAdjunto,
-}) {
+                          c, item, barata, rapida, tope, hoy, nombre, puedeEditar, ocupado, nueva,
+                          adjuntosIniciales, cargarAdjuntos, onElegir, onQuitar, onAdjuntos, onErrorAdjunto,
+                        }) {
   const vigente = c.vigente ?? (!c.fechaValidez || diasHasta(c.fechaValidez, hoy) >= 0)
   const elegida = c.estado === 'SELECCIONADA'
   const descartada = c.estado === 'DESCARTADA'
@@ -461,8 +461,8 @@ function FilaCotizacion({
   if (mismaMoneda && item.precioEstimado > 0) {
     const pct = Math.round((t / item.precioEstimado - 1) * 100)
     dif = pct === 0
-      ? <div className="coti__dif">En el estimado</div>
-      : <div className={`coti__dif coti__dif--${pct > 0 ? 'arriba' : 'abajo'}`}>{pct > 0 ? '▲' : '▼'} {Math.abs(pct)}% {pct > 0 ? 'sobre' : 'bajo'} el estimado</div>
+        ? <div className="coti__dif">En el estimado</div>
+        : <div className={`coti__dif coti__dif--${pct > 0 ? 'arriba' : 'abajo'}`}>{pct > 0 ? '▲' : '▼'} {Math.abs(pct)}% {pct > 0 ? 'sobre' : 'bajo'} el estimado</div>
   }
 
   let accion = null
@@ -477,41 +477,41 @@ function FilaCotizacion({
 
   const dias = c.entregaEstimada ? diasHasta(c.entregaEstimada, hoy) : null
   return (
-    <li className={['coti', elegida && 'is-elegida', !vigente && 'is-vencida', barata && 'is-barata', descartada && 'is-descartada', nueva && 'is-nueva'].filter(Boolean).join(' ')}>
-      <div className="coti__prov"><strong title={nombre}>{nombre}</strong><div className="coti__chips">{chips}</div></div>
-      <div className="coti__monto">
-        <div className="coti__total"><Monto valor={t} moneda={c.moneda} /></div>
-        <div className="coti__unit">{c.moneda} {NF.format(c.precioUnitario ?? 0)} × {NFC.format(item.cantidad)}</div>
-        <div className="barra" aria-hidden="true">
-          <span className="barra__relleno" style={{ width: `${Math.min(100, (t / tope) * 100).toFixed(1)}%` }} />
-          {mismaMoneda && item.precioEstimado > 0 && <i className="barra__estimado" style={{ left: `${Math.min(100, (item.precioEstimado / tope) * 100).toFixed(1)}%` }} title="Estimado" />}
+      <li className={['coti', elegida && 'is-elegida', !vigente && 'is-vencida', barata && 'is-barata', descartada && 'is-descartada', nueva && 'is-nueva'].filter(Boolean).join(' ')}>
+        <div className="coti__prov"><strong title={nombre}>{nombre}</strong><div className="coti__chips">{chips}</div></div>
+        <div className="coti__monto">
+          <div className="coti__total"><Monto valor={t} moneda={c.moneda} /></div>
+          <div className="coti__unit">{c.moneda} {NF.format(c.precioUnitario ?? 0)} × {NFC.format(item.cantidad)}</div>
+          <div className="barra" aria-hidden="true">
+            <span className="barra__relleno" style={{ width: `${Math.min(100, (t / tope) * 100).toFixed(1)}%` }} />
+            {mismaMoneda && item.precioEstimado > 0 && <i className="barra__estimado" style={{ left: `${Math.min(100, (item.precioEstimado / tope) * 100).toFixed(1)}%` }} title="Estimado" />}
+          </div>
+          {dif}
         </div>
-        {dif}
-      </div>
-      <div className="coti__fechas">
-        {c.fechaValidez == null ? 'Sin fecha de validez'
-          : vigente ? <>Válida hasta <b className={`num${nVal <= 3 ? ' pronto' : ''}`}>{fmt(c.fechaValidez)}</b></>
-            : <span className="mal">Venció el <b className="num mal">{fmt(c.fechaValidez)}</b></span>}
-        <br />
-        Entrega {c.entregaEstimada ? <><b className="num">{fmt(c.entregaEstimada)}</b> <span>({dias} d)</span></> : <span>sin dato</span>}
-      </div>
-      <div className="coti__acciones">
-        <Adjuntos
-          tipo="cotizacion"
-          entidadId={c.id}
-          modoClip={true}
-          multiple={false}
-          soloLectura={!puedeEditar}
-          adjuntosIniciales={adjuntosIniciales}
-          cargarAlMontar={cargarAdjuntos}
-          textoVacio="Sin presupuesto adjunto"
-          onCambio={onAdjuntos}
-          onError={onErrorAdjunto}
-        />
-        {accion}
-      </div>
-      {c.observaciones && <div className="coti__obs">{c.observaciones}</div>}
-    </li>
+        <div className="coti__fechas">
+          {c.fechaValidez == null ? 'Sin fecha de validez'
+              : vigente ? <>Válida hasta <b className={`num${nVal <= 3 ? ' pronto' : ''}`}>{fmt(c.fechaValidez)}</b></>
+                  : <span className="mal">Venció el <b className="num mal">{fmt(c.fechaValidez)}</b></span>}
+          <br />
+          Entrega {c.entregaEstimada ? <><b className="num">{fmt(c.entregaEstimada)}</b> <span>({dias} d)</span></> : <span>sin dato</span>}
+        </div>
+        <div className="coti__acciones">
+          <Adjuntos
+              tipo="cotizacion"
+              entidadId={c.id}
+              modoClip={true}
+              multiple={false}
+              soloLectura={!puedeEditar}
+              adjuntosIniciales={adjuntosIniciales}
+              cargarAlMontar={cargarAdjuntos}
+              textoVacio="Sin presupuesto adjunto"
+              onCambio={onAdjuntos}
+              onError={onErrorAdjunto}
+          />
+          {accion}
+        </div>
+        {c.observaciones && <div className="coti__obs">{c.observaciones}</div>}
+      </li>
   )
 }
 
@@ -519,8 +519,8 @@ function FilaCotizacion({
    Modales
    ============================================================ */
 function ModalCotizacion({
-  item, proveedores, sugeridosIds, provInicial, onCerrar, onConflicto, onGuardada, onAvisar, onProveedorNuevo, onReintentarProveedores,
-}) {
+                           item, proveedores, sugeridosIds, provInicial, onCerrar, onConflicto, onGuardada, onAvisar, onProveedorNuevo, onReintentarProveedores,
+                         }) {
   const hoy = inicioDeHoy()
   const manana7 = new Date(hoy)
   manana7.setDate(manana7.getDate() + 7)
@@ -609,103 +609,103 @@ function ModalCotizacion({
   }
 
   return (
-    <Modal titulo="Cargar cotización" subtitulo={<>{item.detalle} · cantidad <b className="num">{NFC.format(item.cantidad)}</b>. El total se calcula solo.</>} onCancelar={ocupado ? () => {} : onCerrar}>
-      <form onSubmit={guardar} noValidate>
-        <div className="modal__cuerpo">
-          <ErrorAccion error={error} />
-          <div className="campo">
-            <label htmlFor="gi-c-prov">Proveedor</label>
-            <SelectProveedor
-              id="gi-c-prov" valor={provId} onChange={(x) => { setProvId(x); setErrores((p) => ({ ...p, prov: null })) }}
-              proveedores={proveedores} sugeridosIds={sugeridosIds} categoria={item.categoria}
-              invalido={!!errores.prov} onReintentar={onReintentarProveedores}
-            />
-            <CampoError id="gi-c-prov" mensaje={errores.prov} />
-            <span className="campo__ayuda">
+      <Modal titulo="Cargar cotización" subtitulo={<>{item.detalle} · cantidad <b className="num">{NFC.format(item.cantidad)}</b>. El total se calcula solo.</>} onCancelar={ocupado ? () => {} : onCerrar}>
+        <form onSubmit={guardar} noValidate>
+          <div className="modal__cuerpo">
+            <ErrorAccion error={error} />
+            <div className="campo">
+              <label htmlFor="gi-c-prov">Proveedor</label>
+              <SelectProveedor
+                  id="gi-c-prov" valor={provId} onChange={(x) => { setProvId(x); setErrores((p) => ({ ...p, prov: null })) }}
+                  proveedores={proveedores} sugeridosIds={sugeridosIds} categoria={item.categoria}
+                  invalido={!!errores.prov} onReintentar={onReintentarProveedores}
+              />
+              <CampoError id="gi-c-prov" mensaje={errores.prov} />
+              <span className="campo__ayuda">
               Arriba los de la categoría <b>{item.categoria}</b>. ¿No está?{' '}
-              <button type="button" className="enlace" onClick={() => setAlta(true)}>Dar de alta uno nuevo</button>
+                <button type="button" className="enlace" onClick={() => setAlta(true)}>Dar de alta uno nuevo</button>
             </span>
-          </div>
+            </div>
 
-          {alta && (
-            <div className="alta-rapida">
-              <div className="alta-rapida__cab">Proveedor nuevo <button type="button" className="btn btn--fantasma btn--chico" onClick={() => setAlta(false)}>Cancelar</button></div>
+            {alta && (
+                <div className="alta-rapida">
+                  <div className="alta-rapida__cab">Proveedor nuevo <button type="button" className="btn btn--fantasma btn--chico" onClick={() => setAlta(false)}>Cancelar</button></div>
+                  <div className="campo">
+                    <label htmlFor="gi-a-razon">Razón social</label>
+                    <input id="gi-a-razon" className="input" placeholder="Ej: Infocentro SRL" value={razon} aria-invalid={!!erroresAlta.razon || undefined} onChange={(e) => setRazon(e.target.value)} autoFocus />
+                    <CampoError id="gi-a-razon" mensaje={erroresAlta.razon} />
+                  </div>
+                  <div className="fila-campos">
+                    <div className="campo">
+                      <label htmlFor="gi-a-cuit">CUIT <span className="campo__opc">(opcional)</span></label>
+                      <input id="gi-a-cuit" className="input num" placeholder="30-12345678-9" value={cuit} aria-invalid={!!erroresAlta.cuit || undefined} onChange={(e) => setCuit(e.target.value)} />
+                      <CampoError id="gi-a-cuit" mensaje={erroresAlta.cuit} />
+                    </div>
+                    <div className="campo">
+                      <label htmlFor="gi-a-mail">Email <span className="campo__opc">(opcional)</span></label>
+                      <input id="gi-a-mail" className="input" type="email" placeholder="ventas@proveedor.com" value={mail} onChange={(e) => setMail(e.target.value)} />
+                    </div>
+                  </div>
+                  <span className="campo__ayuda">Queda asociado a <b>{item.categoria}</b>. El resto de los datos se completa después en Catálogo.</span>
+                  <ErrorAccion error={errorAlta} />
+                  <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
+                    <Boton type="button" className="btn btn--primario btn--chico" ocupado={creando} textoOcupado="Creando…" onClick={crearProveedor}>Crear y usar</Boton>
+                  </div>
+                </div>
+            )}
+
+            <div className="fila-campos">
               <div className="campo">
-                <label htmlFor="gi-a-razon">Razón social</label>
-                <input id="gi-a-razon" className="input" placeholder="Ej: Infocentro SRL" value={razon} aria-invalid={!!erroresAlta.razon || undefined} onChange={(e) => setRazon(e.target.value)} autoFocus />
-                <CampoError id="gi-a-razon" mensaje={erroresAlta.razon} />
-              </div>
-              <div className="fila-campos">
-                <div className="campo">
-                  <label htmlFor="gi-a-cuit">CUIT <span className="campo__opc">(opcional)</span></label>
-                  <input id="gi-a-cuit" className="input num" placeholder="30-12345678-9" value={cuit} aria-invalid={!!erroresAlta.cuit || undefined} onChange={(e) => setCuit(e.target.value)} />
-                  <CampoError id="gi-a-cuit" mensaje={erroresAlta.cuit} />
+                <label htmlFor="gi-c-unit">Precio unitario</label>
+                <div className="monto-campo">
+                  <select className="select" aria-label="Moneda" value={moneda} onChange={(e) => setMoneda(e.target.value)}><option>ARS</option><option>USD</option></select>
+                  <input id="gi-c-unit" className="input input--num" inputMode="decimal" placeholder="0,00" value={unit} aria-invalid={!!errores.unit || undefined} onChange={(e) => { setUnit(e.target.value); setErrores((p) => ({ ...p, unit: null })) }} />
                 </div>
-                <div className="campo">
-                  <label htmlFor="gi-a-mail">Email <span className="campo__opc">(opcional)</span></label>
-                  <input id="gi-a-mail" className="input" type="email" placeholder="ventas@proveedor.com" value={mail} onChange={(e) => setMail(e.target.value)} />
-                </div>
+                <CampoError id="gi-c-unit" mensaje={errores.unit} />
               </div>
-              <span className="campo__ayuda">Queda asociado a <b>{item.categoria}</b>. El resto de los datos se completa después en Catálogo.</span>
-              <ErrorAccion error={errorAlta} />
-              <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
-                <Boton type="button" className="btn btn--primario btn--chico" ocupado={creando} textoOcupado="Creando…" onClick={crearProveedor}>Crear y usar</Boton>
+              <div className="campo">
+                <span className="campo__titulo">Total (× {NFC.format(item.cantidad)})</span>
+                <div className="total-vivo"><span>se guarda así</span><b>{totalVivo}</b></div>
               </div>
             </div>
-          )}
 
-          <div className="fila-campos">
-            <div className="campo">
-              <label htmlFor="gi-c-unit">Precio unitario</label>
-              <div className="monto-campo">
-                <select className="select" aria-label="Moneda" value={moneda} onChange={(e) => setMoneda(e.target.value)}><option>ARS</option><option>USD</option></select>
-                <input id="gi-c-unit" className="input input--num" inputMode="decimal" placeholder="0,00" value={unit} aria-invalid={!!errores.unit || undefined} onChange={(e) => { setUnit(e.target.value); setErrores((p) => ({ ...p, unit: null })) }} />
+            <div className="fila-campos">
+              <div className="campo">
+                <label htmlFor="gi-c-val">Válida hasta</label>
+                <input id="gi-c-val" className="input num" type="date" min={iso(hoy)} value={validez} aria-invalid={!!errores.val || undefined} onChange={(e) => { setValidez(e.target.value); setErrores((p) => ({ ...p, val: null })) }} />
+                <CampoError id="gi-c-val" mensaje={errores.val} />
               </div>
-              <CampoError id="gi-c-unit" mensaje={errores.unit} />
+              <div className="campo">
+                <label htmlFor="gi-c-ent">Entrega estimada <span className="campo__opc">(opcional)</span></label>
+                <input id="gi-c-ent" className="input num" type="date" min={iso(hoy)} value={entrega} aria-invalid={!!errores.ent || undefined} onChange={(e) => setEntrega(e.target.value)} />
+                <CampoError id="gi-c-ent" mensaje={errores.ent} />
+              </div>
             </div>
-            <div className="campo">
-              <span className="campo__titulo">Total (× {NFC.format(item.cantidad)})</span>
-              <div className="total-vivo"><span>se guarda así</span><b>{totalVivo}</b></div>
-            </div>
-          </div>
 
-          <div className="fila-campos">
             <div className="campo">
-              <label htmlFor="gi-c-val">Válida hasta</label>
-              <input id="gi-c-val" className="input num" type="date" min={iso(hoy)} value={validez} aria-invalid={!!errores.val || undefined} onChange={(e) => { setValidez(e.target.value); setErrores((p) => ({ ...p, val: null })) }} />
-              <CampoError id="gi-c-val" mensaje={errores.val} />
+              <label htmlFor="gi-c-obs">Observaciones <span className="campo__opc">(opcional)</span></label>
+              <textarea id="gi-c-obs" className="textarea" maxLength={2000} placeholder="Ej: incluye envío, garantía 3 años, precio con IVA" value={obs} onChange={(e) => setObs(e.target.value)} />
             </div>
+
             <div className="campo">
-              <label htmlFor="gi-c-ent">Entrega estimada <span className="campo__opc">(opcional)</span></label>
-              <input id="gi-c-ent" className="input num" type="date" min={iso(hoy)} value={entrega} aria-invalid={!!errores.ent || undefined} onChange={(e) => setEntrega(e.target.value)} />
-              <CampoError id="gi-c-ent" mensaje={errores.ent} />
+              <Adjuntos
+                  tipo="cotizacion"
+                  entidadId={null}
+                  archivosMemoria={archivo}
+                  onChangeArchivosMemoria={setArchivo}
+                  onChangeErrores={setErroresArchivo}
+                  multiple={false}
+                  compacto={true}
+              />
+              <CampoError id="gi-c-archivo" mensaje={errores.archivo} />
             </div>
           </div>
-
-          <div className="campo">
-            <label htmlFor="gi-c-obs">Observaciones <span className="campo__opc">(opcional)</span></label>
-            <textarea id="gi-c-obs" className="textarea" maxLength={2000} placeholder="Ej: incluye envío, garantía 3 años, precio con IVA" value={obs} onChange={(e) => setObs(e.target.value)} />
+          <div className="modal__pie">
+            <button type="button" className="btn btn--fantasma" disabled={ocupado} onClick={onCerrar}>Cancelar</button>
+            <Boton type="submit" className="btn btn--primario" ocupado={ocupado} textoOcupado="Guardando…">Guardar cotización</Boton>
           </div>
-
-          <div className="campo">
-            <Adjuntos
-              tipo="cotizacion"
-              entidadId={null}
-              archivosMemoria={archivo}
-              onChangeArchivosMemoria={setArchivo}
-              onChangeErrores={setErroresArchivo}
-              multiple={false}
-              compacto={true}
-            />
-            <CampoError id="gi-c-archivo" mensaje={errores.archivo} />
-          </div>
-        </div>
-        <div className="modal__pie">
-          <button type="button" className="btn btn--fantasma" disabled={ocupado} onClick={onCerrar}>Cancelar</button>
-          <Boton type="submit" className="btn btn--primario" ocupado={ocupado} textoOcupado="Guardando…">Guardar cotización</Boton>
-        </div>
-      </form>
-    </Modal>
+        </form>
+      </Modal>
   )
 }
 
@@ -724,33 +724,33 @@ function ModalComprar({ item, elegida, nombreElegida, cadena, proveedores, suger
   }
 
   return (
-    <Modal titulo="Registrar la compra" subtitulo="El ítem queda Comprado, se descartan las otras cotizaciones y se suma a una orden." onCancelar={ocupado ? () => {} : onCerrar}>
-      <div className="modal__cuerpo">
-        <dl className="resumen-modal">
-          <dt>Ítem</dt><dd>{item.detalle} × {NFC.format(item.cantidad)}</dd>
-          <dt>Total</dt><dd className="num">{item.monedaTotal} {NF.format(item.precioTotal)}</dd>
-          {elegida && <><dt>Proveedor</dt><dd>{nombreElegida}</dd><dt>Cotización</dt><dd>{elegida.fechaValidez ? `válida hasta ${fmt(elegida.fechaValidez)}` : 'sin fecha de validez'}</dd></>}
-          {quienesAprobaron.length > 0 && <><dt>Aprobó</dt><dd>{quienesAprobaron.join(', ')}</dd></>}
-        </dl>
-        {!elegida && (
-          <div className="campo">
-            <label htmlFor="gi-comprar-prov">Proveedor</label>
-            <SelectProveedor
-              id="gi-comprar-prov" valor={provId} onChange={(x) => { setProvId(x); setErrProv(null) }}
-              proveedores={proveedores} sugeridosIds={sugeridosIds} categoria={item.categoria}
-              invalido={!!errProv} onReintentar={onReintentarProveedores}
-            />
-            <span className="campo__ayuda">El precio se fijó a mano: indicá a quién le comprás.</span>
-            <CampoError id="gi-comprar-prov" mensaje={errProv} />
-          </div>
-        )}
-        <ErrorAccion error={error} />
-      </div>
-      <div className="modal__pie">
-        <button type="button" className="btn btn--fantasma" disabled={ocupado} onClick={onCerrar}>Volver</button>
-        <Boton type="button" className="btn btn--acento" ocupado={ocupado} textoOcupado="Registrando…" onClick={confirmar}>Confirmar compra</Boton>
-      </div>
-    </Modal>
+      <Modal titulo="Registrar la compra" subtitulo="El ítem queda Comprado, se descartan las otras cotizaciones y se suma a una orden." onCancelar={ocupado ? () => {} : onCerrar}>
+        <div className="modal__cuerpo">
+          <dl className="resumen-modal">
+            <dt>Ítem</dt><dd>{item.detalle} × {NFC.format(item.cantidad)}</dd>
+            <dt>Total</dt><dd className="num">{item.monedaTotal} {NF.format(item.precioTotal)}</dd>
+            {elegida && <><dt>Proveedor</dt><dd>{nombreElegida}</dd><dt>Cotización</dt><dd>{elegida.fechaValidez ? `válida hasta ${fmt(elegida.fechaValidez)}` : 'sin fecha de validez'}</dd></>}
+            {quienesAprobaron.length > 0 && <><dt>Aprobó</dt><dd>{quienesAprobaron.join(', ')}</dd></>}
+          </dl>
+          {!elegida && (
+              <div className="campo">
+                <label htmlFor="gi-comprar-prov">Proveedor</label>
+                <SelectProveedor
+                    id="gi-comprar-prov" valor={provId} onChange={(x) => { setProvId(x); setErrProv(null) }}
+                    proveedores={proveedores} sugeridosIds={sugeridosIds} categoria={item.categoria}
+                    invalido={!!errProv} onReintentar={onReintentarProveedores}
+                />
+                <span className="campo__ayuda">El precio se fijó a mano: indicá a quién le comprás.</span>
+                <CampoError id="gi-comprar-prov" mensaje={errProv} />
+              </div>
+          )}
+          <ErrorAccion error={error} />
+        </div>
+        <div className="modal__pie">
+          <button type="button" className="btn btn--fantasma" disabled={ocupado} onClick={onCerrar}>Volver</button>
+          <Boton type="button" className="btn btn--acento" ocupado={ocupado} textoOcupado="Registrando…" onClick={confirmar}>Confirmar compra</Boton>
+        </div>
+      </Modal>
   )
 }
 
@@ -769,43 +769,43 @@ function ModalRechazar({ item, onCerrar, onConflicto, onHecho }) {
   }
 
   return (
-    <Modal titulo="Rechazar el ítem" subtitulo={`${item.solicitante} va a ver el motivo en su solicitud. No se puede deshacer.`} onCancelar={ocupado ? () => {} : onCerrar}>
-      <form onSubmit={enviar} noValidate>
-        <div className="modal__cuerpo">
-          <div className="coti__chips">
-            {MOTIVOS.map((m) => (
-              <button key={m} type="button" className="btn btn--secundario btn--chico" onClick={() => { setMotivo(`${m}. `); setErr(null) }}>{m}</button>
-            ))}
+      <Modal titulo="Rechazar el ítem" subtitulo={`${item.solicitante} va a ver el motivo en su solicitud. No se puede deshacer.`} onCancelar={ocupado ? () => {} : onCerrar}>
+        <form onSubmit={enviar} noValidate>
+          <div className="modal__cuerpo">
+            <div className="coti__chips">
+              {MOTIVOS.map((m) => (
+                  <button key={m} type="button" className="btn btn--secundario btn--chico" onClick={() => { setMotivo(`${m}. `); setErr(null) }}>{m}</button>
+              ))}
+            </div>
+            <div className="campo">
+              <label htmlFor="gi-r-motivo">Motivo</label>
+              <textarea id="gi-r-motivo" className="textarea" maxLength={1000} placeholder="Contale al solicitante por qué no se compra" value={motivo} aria-invalid={!!err || undefined} onChange={(e) => { setMotivo(e.target.value); setErr(null) }} />
+              <CampoError id="gi-r-motivo" mensaje={err} />
+            </div>
+            <ErrorAccion error={error} />
           </div>
-          <div className="campo">
-            <label htmlFor="gi-r-motivo">Motivo</label>
-            <textarea id="gi-r-motivo" className="textarea" maxLength={1000} placeholder="Contale al solicitante por qué no se compra" value={motivo} aria-invalid={!!err || undefined} onChange={(e) => { setMotivo(e.target.value); setErr(null) }} />
-            <CampoError id="gi-r-motivo" mensaje={err} />
+          <div className="modal__pie">
+            <button type="button" className="btn btn--fantasma" disabled={ocupado} onClick={onCerrar}>Volver</button>
+            <Boton type="submit" className="btn btn--peligro-lleno" ocupado={ocupado} textoOcupado="Rechazando…">Rechazar ítem</Boton>
           </div>
-          <ErrorAccion error={error} />
-        </div>
-        <div className="modal__pie">
-          <button type="button" className="btn btn--fantasma" disabled={ocupado} onClick={onCerrar}>Volver</button>
-          <Boton type="submit" className="btn btn--peligro-lleno" ocupado={ocupado} textoOcupado="Rechazando…">Rechazar ítem</Boton>
-        </div>
-      </form>
-    </Modal>
+        </form>
+      </Modal>
   )
 }
 
 function ModalReinicio({ texto: detalle, onCerrar, onConfirmar }) {
   return (
-    <Modal titulo="¿Cambiar el precio?" onCancelar={onCerrar}>
-      <div className="modal__cuerpo">
-        <Aviso titulo="La aprobación vuelve a empezar">
-          {detalle} Las aprobaciones que ya se dieron se pierden y la cadena se vuelve a armar con el monto nuevo.
-        </Aviso>
-      </div>
-      <div className="modal__pie">
-        <button type="button" className="btn btn--fantasma" onClick={onCerrar}>Volver</button>
-        <button type="button" className="btn btn--primario" onClick={onConfirmar}>Sí, cambiar el precio</button>
-      </div>
-    </Modal>
+      <Modal titulo="¿Cambiar el precio?" onCancelar={onCerrar}>
+        <div className="modal__cuerpo">
+          <Aviso titulo="La aprobación vuelve a empezar">
+            {detalle} Las aprobaciones que ya se dieron se pierden y la cadena se vuelve a armar con el monto nuevo.
+          </Aviso>
+        </div>
+        <div className="modal__pie">
+          <button type="button" className="btn btn--fantasma" onClick={onCerrar}>Volver</button>
+          <button type="button" className="btn btn--primario" onClick={onConfirmar}>Sí, cambiar el precio</button>
+        </div>
+      </Modal>
   )
 }
 
@@ -823,21 +823,21 @@ function FormManual({ item, ocupado, onCancelar, onFijar }) {
     onFijar(redondear(v), mon)
   }
   return (
-    <form className="manual" onSubmit={enviar} noValidate>
-      <div className="campo">
-        <label htmlFor="gi-m-total">Precio total a mano</label>
-        <div className="monto-campo">
-          <select className="select" aria-label="Moneda" value={mon} onChange={(e) => setMon(e.target.value)}><option>ARS</option><option>USD</option></select>
-          <input id="gi-m-total" className="input input--num" inputMode="decimal" placeholder="0,00" value={valor} aria-invalid={!!err || undefined} autoFocus onChange={(e) => { setValor(e.target.value); setErr(null) }} />
+      <form className="manual" onSubmit={enviar} noValidate>
+        <div className="campo">
+          <label htmlFor="gi-m-total">Precio total a mano</label>
+          <div className="monto-campo">
+            <select className="select" aria-label="Moneda" value={mon} onChange={(e) => setMon(e.target.value)}><option>ARS</option><option>USD</option></select>
+            <input id="gi-m-total" className="input input--num" inputMode="decimal" placeholder="0,00" value={valor} aria-invalid={!!err || undefined} autoFocus onChange={(e) => { setValor(e.target.value); setErr(null) }} />
+          </div>
+          <CampoError id="gi-m-total" mensaje={err} />
+          <span className="campo__ayuda">Para cuando no hay cotización formal (ej: precio de lista). Después vas a tener que indicar el proveedor al comprar.</span>
         </div>
-        <CampoError id="gi-m-total" mensaje={err} />
-        <span className="campo__ayuda">Para cuando no hay cotización formal (ej: precio de lista). Después vas a tener que indicar el proveedor al comprar.</span>
-      </div>
-      <div className="manual__acciones">
-        <button type="button" className="btn btn--fantasma btn--chico" onClick={onCancelar}>Cancelar</button>
-        <Boton type="submit" className="btn btn--primario btn--chico" ocupado={ocupado} textoOcupado="Fijando…">Fijar precio</Boton>
-      </div>
-    </form>
+        <div className="manual__acciones">
+          <button type="button" className="btn btn--fantasma btn--chico" onClick={onCancelar}>Cancelar</button>
+          <Boton type="submit" className="btn btn--primario btn--chico" ocupado={ocupado} textoOcupado="Fijando…">Fijar precio</Boton>
+        </div>
+      </form>
   )
 }
 
@@ -854,24 +854,24 @@ function FormCompra({ item, ocupado, onCancelar, onGuardar }) {
     onGuardar(redondear(v), env == null ? null : redondear(env))
   }
   return (
-    <form className="manual" onSubmit={enviar} noValidate>
-      <div className="fila-campos">
-        <div className="campo">
-          <label htmlFor="gi-e-total">Precio total final</label>
-          <input id="gi-e-total" className="input input--num" inputMode="decimal" value={total} aria-invalid={!!err || undefined} autoFocus onChange={(e) => { setTotal(e.target.value); setErr(null) }} />
+      <form className="manual" onSubmit={enviar} noValidate>
+        <div className="fila-campos">
+          <div className="campo">
+            <label htmlFor="gi-e-total">Precio total final</label>
+            <input id="gi-e-total" className="input input--num" inputMode="decimal" value={total} aria-invalid={!!err || undefined} autoFocus onChange={(e) => { setTotal(e.target.value); setErr(null) }} />
+          </div>
+          <div className="campo">
+            <label htmlFor="gi-e-envio">Envío</label>
+            <input id="gi-e-envio" className="input input--num" inputMode="decimal" placeholder="0" value={envio} onChange={(e) => { setEnvio(e.target.value); setErr(null) }} />
+          </div>
         </div>
-        <div className="campo">
-          <label htmlFor="gi-e-envio">Envío</label>
-          <input id="gi-e-envio" className="input input--num" inputMode="decimal" placeholder="0" value={envio} onChange={(e) => { setEnvio(e.target.value); setErr(null) }} />
+        <CampoError id="gi-e-total" mensaje={err} />
+        <span className="campo__ayuda">En {item.monedaTotal}. El cambio queda en el historial con el valor anterior.</span>
+        <div className="manual__acciones">
+          <button type="button" className="btn btn--fantasma btn--chico" onClick={onCancelar}>Cancelar</button>
+          <Boton type="submit" className="btn btn--primario btn--chico" ocupado={ocupado} textoOcupado="Guardando…">Guardar</Boton>
         </div>
-      </div>
-      <CampoError id="gi-e-total" mensaje={err} />
-      <span className="campo__ayuda">En {item.monedaTotal}. El cambio queda en el historial con el valor anterior.</span>
-      <div className="manual__acciones">
-        <button type="button" className="btn btn--fantasma btn--chico" onClick={onCancelar}>Cancelar</button>
-        <Boton type="submit" className="btn btn--primario btn--chico" ocupado={ocupado} textoOcupado="Guardando…">Guardar</Boton>
-      </div>
-    </form>
+      </form>
   )
 }
 
@@ -881,27 +881,32 @@ function FormCompra({ item, ocupado, onCancelar, onGuardar }) {
 function Esqueleto() {
   const l = (w, h = 14) => <div className="esq" style={{ width: w, maxWidth: '100%', height: h }} />
   return (
-    <main className="gestion-item" aria-busy="true">
-      <span className="sr" role="status">Cargando ítem…</span>
-      <div style={{ display: 'grid', gap: 14, margin: '10px 0 24px' }}>{l('120px', 12)}{l('360px', 34)}{l('240px', 20)}</div>
-      <div className="esq" style={{ height: 52, marginBottom: 24, borderRadius: 8 }} />
-      <div className="grilla">
-        <div className="columna">
-          {[1, 2].map((i) => (
-            <div key={i} className="card"><div className="card__cuerpo" style={{ display: 'grid', gap: 14 }}>{l('40%', 18)}{l('100%', 44)}{l('100%', 44)}{l('100%', 44)}</div></div>
-          ))}
+      <main className="gestion-item" aria-busy="true">
+        <span className="sr" role="status">Cargando ítem…</span>
+        <div style={{ display: 'grid', gap: 14, margin: '10px 0 24px' }}>{l('120px', 12)}{l('360px', 34)}{l('240px', 20)}</div>
+        <div className="esq" style={{ height: 52, marginBottom: 24, borderRadius: 8 }} />
+        <div className="grilla">
+          <div className="columna">
+            {[1, 2].map((i) => (
+                <div key={i} className="card"><div className="card__cuerpo" style={{ display: 'grid', gap: 14 }}>{l('40%', 18)}{l('100%', 44)}{l('100%', 44)}{l('100%', 44)}</div></div>
+            ))}
+          </div>
+          <div className="card"><div className="card__cuerpo" style={{ display: 'grid', gap: 14 }}>{l('50%', 14)}{l('100%', 64)}{l('100%', 120)}{l('100%', 52)}</div></div>
         </div>
-        <div className="card"><div className="card__cuerpo" style={{ display: 'grid', gap: 14 }}>{l('50%', 14)}{l('100%', 64)}{l('100%', 120)}{l('100%', 52)}</div></div>
-      </div>
-    </main>
+      </main>
   )
 }
 
 /* ============================================================
    Pantalla
    ============================================================ */
+// Al cambiar de ítem se remonta el contenido: todo el estado (modales, conflicto, etc.) arranca de cero.
 export default function GestionItem() {
   const { itemId } = useParams()
+  return <GestionItemContenido key={itemId} itemId={itemId} />
+}
+
+function GestionItemContenido({ itemId }) {
   const { usuario } = useAuth()
   const [consulta, setConsulta] = useState(null) // { id, datos } | { id, error }
   const [intento, setIntento] = useState(0)
@@ -916,7 +921,7 @@ export default function GestionItem() {
   const [cotiNuevaId, setCotiNuevaId] = useState(null)
   const [flashDecision, setFlashDecision] = useState(false)
   const [adjuntosCoti, setAdjuntosCoti] = useState({}) // cotizaciónId -> lista (la informa <Adjuntos onCambio>)
-  const [cadenaRemota, setCadenaRemota] = useState({ datos: null, cargando: false, error: null })
+  const [cadenaRemota, setCadenaRemota] = useState({ paraClave: null, datos: null, error: null })
   const [reintentoCadena, setReintentoCadena] = useState(0)
 
   const secuencia = useRef(0)
@@ -950,10 +955,6 @@ export default function GestionItem() {
   useEffect(() => {
     let activo = true
     const mia = ++secuencia.current
-    setConflicto(false)
-    setModal(null)
-    setManual(false)
-    setEditandoCompra(false)
     Promise.all([
       cargarGestion(itemId),
       sugerirProveedores(itemId).then((r) => listaDe(r).map(normalizarProveedor)).catch(() => []),
@@ -966,23 +967,27 @@ export default function GestionItem() {
     return () => { activo = false }
   }, [itemId, intento])
 
+  const itemIdTitulo = item?.id
   useEffect(() => {
-    if (item) document.title = `Ítem #${item.id} · Compras`
-  }, [item?.id])
+    if (itemIdTitulo != null) document.title = `Ítem #${itemIdTitulo} · Compras`
+  }, [itemIdTitulo])
 
   // La cadena viene embebida o se pide aparte; se vuelve a pedir cuando cambia el ítem (versión, precio, estados).
   const cadenaEmbebida = item?.cadena ? normalizarCadena(item.cadena) : null
   const necesitaCadena = !!item && !item.cadena && item.precioTotal != null
   const claveCadena = item ? [item.id, item.version, item.precioTotal, item.monedaTotal, item.estadoAprobacion, item.estado].join('|') : null
+  const itemIdActual = item?.id
+  // "Cargando" se deriva: hasta que no llega la respuesta de este ítem / intento no hay `paraClave` igual.
+  const claveIntento = `${itemIdActual}|${reintentoCadena}`
   useEffect(() => {
     if (!necesitaCadena) return undefined
     let activo = true
-    setCadenaRemota((previa) => ({ ...previa, cargando: true, error: null }))
-    obtenerAprobacion(item.id)
-      .then((d) => { if (activo) setCadenaRemota({ datos: normalizarCadena(d), cargando: false, error: null }) })
-      .catch((e) => { if (activo) setCadenaRemota({ datos: null, cargando: false, error: e?.status === 404 ? null : e }) })
+    obtenerAprobacion(itemIdActual)
+        .then((d) => { if (activo) setCadenaRemota({ paraClave: claveIntento, datos: normalizarCadena(d), error: null }) })
+        .catch((e) => { if (activo) setCadenaRemota({ paraClave: claveIntento, datos: null, error: e?.status === 404 ? null : e }) })
     return () => { activo = false }
-  }, [necesitaCadena, claveCadena, reintentoCadena])
+  }, [necesitaCadena, itemIdActual, claveCadena, claveIntento])
+  const cargandoCadena = necesitaCadena && cadenaRemota.paraClave !== claveIntento
   const cadena = cadenaEmbebida ?? (necesitaCadena ? cadenaRemota.datos : null)
 
   /* ---------- Acciones ---------- */
@@ -1048,9 +1053,9 @@ export default function GestionItem() {
   if (error?.status === 403) return <PaginaEstado tipo={403} texto={error.mensaje} />
   if (error) {
     return (
-      <main className="contenido-pagina">
-        <EstadoPeticion error={error} reintentar={() => { setConsulta(null); setIntento((n) => n + 1) }} />
-      </main>
+        <main className="contenido-pagina">
+          <EstadoPeticion error={error} reintentar={() => { setConsulta(null); setIntento((n) => n + 1) }} />
+        </main>
     )
   }
 
@@ -1110,8 +1115,8 @@ export default function GestionItem() {
       await recargar()
       resaltarDecision()
       avisar('exito', 'Compra actualizada', antes !== valor
-        ? `Total: ${item.monedaTotal} ${NF.format(antes)} → ${NF.format(valor)}${envio != null ? ` · envío ${NF.format(envio)}` : ''}`
-        : `Envío: ${item.monedaTotal} ${NF.format(envio ?? 0)}`)
+          ? `Total: ${item.monedaTotal} ${NF.format(antes)} → ${NF.format(valor)}${envio != null ? ` · envío ${NF.format(envio)}` : ''}`
+          : `Envío: ${item.monedaTotal} ${NF.format(envio ?? 0)}`)
     }
   }
 
@@ -1140,13 +1145,13 @@ export default function GestionItem() {
     PENDIENTE: <Badge clase="pendiente" icono="vacio">Pendiente</Badge>,
   }[item.estado] ?? (sinTomar ? <Badge clase="pendiente" icono="vacio">Sin tomar</Badge> : null)
   const badgeAprob = !enCotizacion ? null
-    : item.estadoAprobacion === 'APROBADA' ? <Badge clase="aprobada" icono="check">Aprobado · para comprar</Badge>
-      : item.estadoAprobacion === 'EN_CURSO' ? <Badge clase="curso" icono="reloj">Aprobación en curso</Badge>
-        : <Badge clase="pendiente" icono="vacio">Falta fijar el precio</Badge>
+      : item.estadoAprobacion === 'APROBADA' ? <Badge clase="aprobada" icono="check">Aprobado · para comprar</Badge>
+          : item.estadoAprobacion === 'EN_CURSO' ? <Badge clase="curso" icono="reloj">Aprobación en curso</Badge>
+              : <Badge clase="pendiente" icono="vacio">Falta fijar el precio</Badge>
 
   const hintNecesita = necesita == null ? null
-    : necesita < 0 ? <span className="fecha__hint fecha__hint--vencida">vencida</span>
-      : necesita <= 3 ? <span className="fecha__hint fecha__hint--pronto">{necesita === 0 ? 'es hoy' : `en ${necesita} ${necesita === 1 ? 'día' : 'días'}`}</span> : null
+      : necesita < 0 ? <span className="fecha__hint fecha__hint--vencida">vencida</span>
+          : necesita <= 3 ? <span className="fecha__hint fecha__hint--pronto">{necesita === 0 ? 'es hoy' : `en ${necesita} ${necesita === 1 ? 'día' : 'días'}`}</span> : null
 
   const cotizaciones = item.cotizaciones
   const vencidasCount = cotizaciones.filter((c) => !vigente(c) && c.estado !== 'DESCARTADA').length
@@ -1157,131 +1162,131 @@ export default function GestionItem() {
   const adjuntosDe = (c) => (Array.isArray(c.adjuntos) ? c.adjuntos : adjuntosCoti[c.id] ?? (c.tieneAdjunto === false ? [] : null))
 
   const bloqueSugeridos = puedeEditar && sugeridosLista.length > 0 && (
-    <div className="sugeridos">
-      <div className="sub">Proveedores de {item.categoria} · {sugeridosLista.filter((p) => !cotizados.has(p.id)).length} sin cotizar</div>
-      <div className="sugeridos__lista">
-        {sugeridosLista.map((p) => (cotizados.has(p.id)
-          ? <span key={p.id} className="sugerido sugerido--hecho"><Svg k="check" /> {p.razonSocial}</span>
-          : (
-            <span key={p.id} className="sugerido">{p.razonSocial}{' '}
-              <button type="button" onClick={() => setModal({ tipo: 'cotizacion', provId: p.id })}>Cargar</button>
+      <div className="sugeridos">
+        <div className="sub">Proveedores de {item.categoria} · {sugeridosLista.filter((p) => !cotizados.has(p.id)).length} sin cotizar</div>
+        <div className="sugeridos__lista">
+          {sugeridosLista.map((p) => (cotizados.has(p.id)
+              ? <span key={p.id} className="sugerido sugerido--hecho"><Svg k="check" /> {p.razonSocial}</span>
+              : (
+                  <span key={p.id} className="sugerido">{p.razonSocial}{' '}
+                    <button type="button" onClick={() => setModal({ tipo: 'cotizacion', provId: p.id })}>Cargar</button>
             </span>
-          )))}
+              )))}
+        </div>
       </div>
-    </div>
   )
 
   const cardCotizaciones = (
-    <section className="card" aria-label="Cotizaciones">
-      <div className="card__cab">
-        <h2>Cotizaciones <span className="cuenta">{cotizaciones.length}</span></h2>
-        {puedeEditar && <button type="button" className="btn btn--primario btn--chico" onClick={() => setModal({ tipo: 'cotizacion', provId: null })}>+ Cargar cotización</button>}
-      </div>
-      {cotizaciones.length === 0 ? (
-        <>
-          <div className="vacio">
-            <div className="vacio__icono"><Svg k="lupa" /></div>
-            <h3>Todavía no hay cotizaciones</h3>
-            <p>Pedile precio a los proveedores de la categoría y cargá cada respuesta acá para compararlas.</p>
-          </div>
-          {bloqueSugeridos}
-        </>
-      ) : (
-        <>
-          {item.todasVencidas && enCotizacion && (
-            <div className="card__cuerpo">
-              <Aviso tipo="error" icono="error" titulo="Todas las cotizaciones están vencidas">Cargá una nueva para poder elegir y comprar.</Aviso>
-            </div>
-          )}
-          <div className="comparar__barra">
-            <div className="leyenda">
-              <span>{item.precioEstimado != null && <><i />Precio estimado por el solicitante ({item.monedaEstimada} {NF.format(item.precioEstimado)})</>}</span>
-              <span>Ordenadas por total, separadas por moneda</span>
-            </div>
-            {vencidasCount > 0 && (
-              <label className="switch-vencidas">
-                <input type="checkbox" checked={verVencidas} onChange={(e) => setVerVencidas(e.target.checked)} /> Mostrar vencidas ({vencidasCount})
-              </label>
-            )}
-          </div>
-          {monedas.map((m) => {
-            const cs = visibles.filter((c) => c.moneda === m).sort((a, b) => (vigente(b) - vigente(a)) || (a.total - b.total))
-            const vig = cs.filter((c) => vigente(c) && c.estado !== 'DESCARTADA')
-            const min = vig.length ? Math.min(...vig.map((c) => c.total)) : null
-            const conEntrega = vig.filter((c) => c.entregaEstimada)
-            const minEnt = conEntrega.length ? Math.min(...conEntrega.map((c) => +c.entregaEstimada)) : null
-            const tope = (Math.max(...cs.map((c) => c.total), m === item.monedaEstimada ? (item.precioEstimado ?? 0) : 0) * 1.08) || 1
-            return (
-              <div key={m}>
-                {monedas.length > 1 && <div className="grupo-mon"><span>EN {m}</span><span>{cs.length} {cs.length === 1 ? 'cotización' : 'cotizaciones'}</span></div>}
-                <ul className="cotis">
-                  {cs.map((c) => {
-                    const adjuntosIni = adjuntosDe(c)
-                    return (
-                      <FilaCotizacion
-                        key={c.id}
-                        c={c}
-                        item={item}
-                        hoy={hoy}
-                        tope={tope}
-                        nombre={nombreProv(c)}
-                        barata={vig.length > 1 && c.total === min && vigente(c)}
-                        rapida={vig.length > 1 && !!c.entregaEstimada && +c.entregaEstimada === minEnt && vigente(c)}
-                        puedeEditar={puedeEditar}
-                        ocupado={ocupadoAlgo}
-                        nueva={cotiNuevaId === c.id}
-                        adjuntosIniciales={adjuntosIni}
-                        cargarAdjuntos={!Array.isArray(c.adjuntos) && c.tieneAdjunto !== false}
-                        onElegir={() => elegir(c)}
-                        onQuitar={quitarPrecio}
-                        onAdjuntos={(lista) => setAdjuntosCoti((previos) => ({ ...previos, [c.id]: lista }))}
-                        onErrorAdjunto={(msg) => avisar('error', 'Error con el presupuesto', msg)}
-                      />
-                    )
-                  })}
-                </ul>
+      <section className="card" aria-label="Cotizaciones">
+        <div className="card__cab">
+          <h2>Cotizaciones <span className="cuenta">{cotizaciones.length}</span></h2>
+          {puedeEditar && <button type="button" className="btn btn--primario btn--chico" onClick={() => setModal({ tipo: 'cotizacion', provId: null })}>+ Cargar cotización</button>}
+        </div>
+        {cotizaciones.length === 0 ? (
+            <>
+              <div className="vacio">
+                <div className="vacio__icono"><Svg k="lupa" /></div>
+                <h3>Todavía no hay cotizaciones</h3>
+                <p>Pedile precio a los proveedores de la categoría y cargá cada respuesta acá para compararlas.</p>
               </div>
-            )
-          })}
-          {enCotizacion && bloqueSugeridos}
-        </>
-      )}
-    </section>
+              {bloqueSugeridos}
+            </>
+        ) : (
+            <>
+              {item.todasVencidas && enCotizacion && (
+                  <div className="card__cuerpo">
+                    <Aviso tipo="error" icono="error" titulo="Todas las cotizaciones están vencidas">Cargá una nueva para poder elegir y comprar.</Aviso>
+                  </div>
+              )}
+              <div className="comparar__barra">
+                <div className="leyenda">
+                  <span>{item.precioEstimado != null && <><i />Precio estimado por el solicitante ({item.monedaEstimada} {NF.format(item.precioEstimado)})</>}</span>
+                  <span>Ordenadas por total, separadas por moneda</span>
+                </div>
+                {vencidasCount > 0 && (
+                    <label className="switch-vencidas">
+                      <input type="checkbox" checked={verVencidas} onChange={(e) => setVerVencidas(e.target.checked)} /> Mostrar vencidas ({vencidasCount})
+                    </label>
+                )}
+              </div>
+              {monedas.map((m) => {
+                const cs = visibles.filter((c) => c.moneda === m).sort((a, b) => (vigente(b) - vigente(a)) || (a.total - b.total))
+                const vig = cs.filter((c) => vigente(c) && c.estado !== 'DESCARTADA')
+                const min = vig.length ? Math.min(...vig.map((c) => c.total)) : null
+                const conEntrega = vig.filter((c) => c.entregaEstimada)
+                const minEnt = conEntrega.length ? Math.min(...conEntrega.map((c) => +c.entregaEstimada)) : null
+                const tope = (Math.max(...cs.map((c) => c.total), m === item.monedaEstimada ? (item.precioEstimado ?? 0) : 0) * 1.08) || 1
+                return (
+                    <div key={m}>
+                      {monedas.length > 1 && <div className="grupo-mon"><span>EN {m}</span><span>{cs.length} {cs.length === 1 ? 'cotización' : 'cotizaciones'}</span></div>}
+                      <ul className="cotis">
+                        {cs.map((c) => {
+                          const adjuntosIni = adjuntosDe(c)
+                          return (
+                              <FilaCotizacion
+                                  key={c.id}
+                                  c={c}
+                                  item={item}
+                                  hoy={hoy}
+                                  tope={tope}
+                                  nombre={nombreProv(c)}
+                                  barata={vig.length > 1 && c.total === min && vigente(c)}
+                                  rapida={vig.length > 1 && !!c.entregaEstimada && +c.entregaEstimada === minEnt && vigente(c)}
+                                  puedeEditar={puedeEditar}
+                                  ocupado={ocupadoAlgo}
+                                  nueva={cotiNuevaId === c.id}
+                                  adjuntosIniciales={adjuntosIni}
+                                  cargarAdjuntos={!Array.isArray(c.adjuntos) && c.tieneAdjunto !== false}
+                                  onElegir={() => elegir(c)}
+                                  onQuitar={quitarPrecio}
+                                  onAdjuntos={(lista) => setAdjuntosCoti((previos) => ({ ...previos, [c.id]: lista }))}
+                                  onErrorAdjunto={(msg) => avisar('error', 'Error con el presupuesto', msg)}
+                              />
+                          )
+                        })}
+                      </ul>
+                    </div>
+                )
+              })}
+              {enCotizacion && bloqueSugeridos}
+            </>
+        )}
+      </section>
   )
 
   const cardPedido = (
-    <section className="card" aria-label="Lo que pidió el solicitante">
-      <div className="card__cab">
-        <h2>Lo que pidió el solicitante</h2>
-        {item.solicitadoEn && <span className="card__cab-sub">Solicitado el {fmtHora(item.solicitadoEn)}</span>}
-      </div>
-      <div className="card__cuerpo pedido">
-        <div>
-          <dl className="datos">
-            <dt>Tipo</dt><dd>{item.tipo[0] + item.tipo.slice(1).toLowerCase()}</dd>
-            <dt>Detalle</dt><dd>{item.detalle}</dd>
-            <dt>Cantidad</dt><dd className="num">{NFC.format(item.cantidad)}</dd>
-            <dt>Estimado</dt>
-            <dd className="precio">
-              {item.precioEstimado != null ? <Monto valor={item.precioEstimado} moneda={item.monedaEstimada} /> : '—'}{' '}
-              <span className="campo__opc" style={{ fontFamily: 'var(--sans)' }}>total</span>
-            </dd>
-          </dl>
-          {item.observaciones?.trim() && <div className="obs"><strong>OBSERVACIONES DE LA SOLICITUD</strong>{item.observaciones}</div>}
+      <section className="card" aria-label="Lo que pidió el solicitante">
+        <div className="card__cab">
+          <h2>Lo que pidió el solicitante</h2>
+          {item.solicitadoEn && <span className="card__cab-sub">Solicitado el {fmtHora(item.solicitadoEn)}</span>}
         </div>
-        <div>
-          <div className="sub">Adjuntos del solicitante</div>
-          <Adjuntos
-            tipo="item"
-            entidadId={item.id}
-            soloLectura={true}
-            adjuntosIniciales={Array.isArray(item.adjuntos) ? item.adjuntos : null}
-            cargarAlMontar={!Array.isArray(item.adjuntos)}
-            textoVacio="Sin adjuntos"
-          />
+        <div className="card__cuerpo pedido">
+          <div>
+            <dl className="datos">
+              <dt>Tipo</dt><dd>{item.tipo[0] + item.tipo.slice(1).toLowerCase()}</dd>
+              <dt>Detalle</dt><dd>{item.detalle}</dd>
+              <dt>Cantidad</dt><dd className="num">{NFC.format(item.cantidad)}</dd>
+              <dt>Estimado</dt>
+              <dd className="precio">
+                {item.precioEstimado != null ? <Monto valor={item.precioEstimado} moneda={item.monedaEstimada} /> : '—'}{' '}
+                <span className="campo__opc" style={{ fontFamily: 'var(--sans)' }}>total</span>
+              </dd>
+            </dl>
+            {item.observaciones?.trim() && <div className="obs"><strong>OBSERVACIONES DE LA SOLICITUD</strong>{item.observaciones}</div>}
+          </div>
+          <div>
+            <div className="sub">Adjuntos del solicitante</div>
+            <Adjuntos
+                tipo="item"
+                entidadId={item.id}
+                soloLectura={true}
+                adjuntosIniciales={Array.isArray(item.adjuntos) ? item.adjuntos : null}
+                cargarAlMontar={!Array.isArray(item.adjuntos)}
+                textoVacio="Sin adjuntos"
+            />
+          </div>
         </div>
-      </div>
-    </section>
+      </section>
   )
 
   /* Lateral: precio → aprobación → compra */
@@ -1299,31 +1304,31 @@ export default function GestionItem() {
     let acciones = null
     if (puedeEditar) {
       acciones = manual
-        ? <FormManual item={item} ocupado={ocupado === 'manual'} onCancelar={() => setManual(false)} onFijar={fijarManual} />
-        : (
-          <div className="enlaces">
-            <button type="button" className="enlace" disabled={ocupadoAlgo} onClick={() => setManual(true)}>{item.precioTotal != null && !elegida ? 'Cambiar el precio' : 'Fijar a mano'}</button>
-            {item.precioTotal != null && <button type="button" className="enlace" disabled={ocupadoAlgo} onClick={quitarPrecio}>Quitar el precio</button>}
-          </div>
-        )
+          ? <FormManual item={item} ocupado={ocupado === 'manual'} onCancelar={() => setManual(false)} onFijar={fijarManual} />
+          : (
+              <div className="enlaces">
+                <button type="button" className="enlace" disabled={ocupadoAlgo} onClick={() => setManual(true)}>{item.precioTotal != null && !elegida ? 'Cambiar el precio' : 'Fijar a mano'}</button>
+                {item.precioTotal != null && <button type="button" className="enlace" disabled={ocupadoAlgo} onClick={quitarPrecio}>Quitar el precio</button>}
+              </div>
+          )
     }
     return (
-      <>
-        <div>
-          <div className="sub">1 · Precio</div>
-          <dl className="precios-lado">
-            <div><dt>Estimado</dt><dd>{item.precioEstimado != null ? <Monto valor={item.precioEstimado} moneda={item.monedaEstimada} /> : '—'}</dd></div>
-            <div><dt>Total</dt>{total}</div>
-          </dl>
-          {item.montoEnvio != null && <div className="campo__ayuda" style={{ marginTop: 8 }}>Envío: <span className="num">{item.monedaTotal} {NF.format(item.montoEnvio)}</span></div>}
-        </div>
-        {item.precioTotal == null && puedeEditar && !manual && (
-          <p className="nota-ayuda">
-            {cotizaciones.some(vigente) ? <>Tocá <b>Elegir</b> en una cotización vigente</> : 'Cargá una cotización'} o fijalo a mano. Con el precio se arma la cadena de aprobación.
-          </p>
-        )}
-        {acciones}
-      </>
+        <>
+          <div>
+            <div className="sub">1 · Precio</div>
+            <dl className="precios-lado">
+              <div><dt>Estimado</dt><dd>{item.precioEstimado != null ? <Monto valor={item.precioEstimado} moneda={item.monedaEstimada} /> : '—'}</dd></div>
+              <div><dt>Total</dt>{total}</div>
+            </dl>
+            {item.montoEnvio != null && <div className="campo__ayuda" style={{ marginTop: 8 }}>Envío: <span className="num">{item.monedaTotal} {NF.format(item.montoEnvio)}</span></div>}
+          </div>
+          {item.precioTotal == null && puedeEditar && !manual && (
+              <p className="nota-ayuda">
+                {cotizaciones.some(vigente) ? <>Tocá <b>Elegir</b> en una cotización vigente</> : 'Cargá una cotización'} o fijalo a mano. Con el precio se arma la cadena de aprobación.
+              </p>
+          )}
+          {acciones}
+        </>
     )
   })()
 
@@ -1337,236 +1342,236 @@ export default function GestionItem() {
     } else if (conflicto) motivo = 'Recargá el ítem antes de seguir.'
     const habilitado = listoParaComprar && !elegidaVencida
     return (
-      <div>
-        <div className="sub">3 · Compra</div>
-        {elegidaVencida && (
-          <Aviso tipo="error" icono="error" titulo="La cotización elegida venció">
-            Cargá una nueva antes de comprar. <span className="codigo">COTIZACION_VENCIDA</span>
-          </Aviso>
-        )}
-        <button
-          type="button" className="btn btn--acento btn--grande" style={elegidaVencida ? { marginTop: 10 } : undefined}
-          disabled={!habilitado || ocupadoAlgo} aria-disabled={!habilitado || undefined}
-          onClick={() => setModal({ tipo: 'comprar' })}
-        >
-          {!habilitado && <Svg k="candado" className="candado" />}Registrar la compra
-        </button>
-        {motivo
-          ? <p className="comprar__motivo"><Svg k="info" />{motivo}</p>
-          : <p className="comprar__motivo"><Svg k="check" />Aprobado por todos. {elegida ? `Se compra a ${nombreProv(elegida)}.` : 'Vas a indicar el proveedor al confirmar.'}</p>}
-      </div>
+        <div>
+          <div className="sub">3 · Compra</div>
+          {elegidaVencida && (
+              <Aviso tipo="error" icono="error" titulo="La cotización elegida venció">
+                Cargá una nueva antes de comprar. <span className="codigo">COTIZACION_VENCIDA</span>
+              </Aviso>
+          )}
+          <button
+              type="button" className="btn btn--acento btn--grande" style={elegidaVencida ? { marginTop: 10 } : undefined}
+              disabled={!habilitado || ocupadoAlgo} aria-disabled={!habilitado || undefined}
+              onClick={() => setModal({ tipo: 'comprar' })}
+          >
+            {!habilitado && <Svg k="candado" className="candado" />}Registrar la compra
+          </button>
+          {motivo
+              ? <p className="comprar__motivo"><Svg k="info" />{motivo}</p>
+              : <p className="comprar__motivo"><Svg k="check" />Aprobado por todos. {elegida ? `Se compra a ${nombreProv(elegida)}.` : 'Vas a indicar el proveedor al confirmar.'}</p>}
+        </div>
     )
   })()
 
   const bloqueComprado = (
-    <>
-      <div>
-        <div className="sub">3 · Compra</div>
-        <div className="resultado resultado--ok">
-          <strong>Comprado a {item.proveedorCompraNombre ?? (item.proveedorCompraId != null ? catalogo.get(item.proveedorCompraId) : null) ?? (elegida ? nombreProv(elegida) : '—')}</strong>
-          <span>
+      <>
+        <div>
+          <div className="sub">3 · Compra</div>
+          <div className="resultado resultado--ok">
+            <strong>Comprado a {item.proveedorCompraNombre ?? (item.proveedorCompraId != null ? catalogo.get(item.proveedorCompraId) : null) ?? (elegida ? nombreProv(elegida) : '—')}</strong>
+            <span>
             {item.ordenNumero
-              ? <>Se sumó a la orden {item.ordenId != null ? <Link to={`/ordenes/${item.ordenId}`} className="num">{item.ordenNumero}</Link> : <span className="num">{item.ordenNumero}</span>}. La marcás como Enviada desde Órdenes.</>
-              : 'La compra quedó registrada.'}
+                ? <>Se sumó a la orden {item.ordenId != null ? <Link to={`/ordenes/${item.ordenId}`} className="num">{item.ordenNumero}</Link> : <span className="num">{item.ordenNumero}</span>}. La marcás como Enviada desde Órdenes.</>
+                : 'La compra quedó registrada.'}
           </span>
+          </div>
         </div>
-      </div>
-      {esMio && (editandoCompra
-        ? <FormCompra item={item} ocupado={ocupado === 'compra'} onCancelar={() => setEditandoCompra(false)} onGuardar={guardarCompra} />
-        : <div className="enlaces"><button type="button" className="enlace" disabled={conflicto || ocupadoAlgo} onClick={() => setEditandoCompra(true)}>Corregir precio o cargar envío</button></div>)}
-    </>
+        {esMio && (editandoCompra
+            ? <FormCompra item={item} ocupado={ocupado === 'compra'} onCancelar={() => setEditandoCompra(false)} onGuardar={guardarCompra} />
+            : <div className="enlaces"><button type="button" className="enlace" disabled={conflicto || ocupadoAlgo} onClick={() => setEditandoCompra(true)}>Corregir precio o cargar envío</button></div>)}
+      </>
   )
 
   const cardDecision = item.estado === 'RECHAZADO' ? (
-    <section className="card decision">
-      <div className="card__cab"><h2>Resultado</h2></div>
-      <div className="card__cuerpo">
-        <div className="resultado resultado--no">
-          <strong>Rechazado{item.rechazadoPor ? ` por ${item.rechazadoPor}` : ''}</strong>
-          {item.motivoRechazo && <span>{item.motivoRechazo}</span>}
+      <section className="card decision">
+        <div className="card__cab"><h2>Resultado</h2></div>
+        <div className="card__cuerpo">
+          <div className="resultado resultado--no">
+            <strong>Rechazado{item.rechazadoPor ? ` por ${item.rechazadoPor}` : ''}</strong>
+            {item.motivoRechazo && <span>{item.motivoRechazo}</span>}
+          </div>
+          <p className="nota-ayuda">
+            {item.solicitante} ya ve el motivo en la solicitud {item.solicitudId != null ? <Link to={`/solicitudes/${item.solicitudId}`}>#{item.solicitudId}</Link> : ''}.
+          </p>
         </div>
-        <p className="nota-ayuda">
-          {item.solicitante} ya ve el motivo en la solicitud {item.solicitudId != null ? <Link to={`/solicitudes/${item.solicitudId}`}>#{item.solicitudId}</Link> : ''}.
-        </p>
-      </div>
-    </section>
+      </section>
   ) : (
-    <section className={`card decision${flashDecision ? ' is-flash' : ''}`}>
-      <div className="card__cab"><h2>Precio, aprobación y compra</h2></div>
-      <div className="card__cuerpo">
-        {bloquePrecio}
-        <div className="separador" />
-        <BloqueCadena
-          cadena={cadena} cargando={necesitaCadena && cadenaRemota.cargando} error={necesitaCadena ? cadenaRemota.error : null}
-          onReintentar={() => setReintentoCadena((n) => n + 1)} precioFijado={item.precioTotal != null}
-        />
-        <div className="separador" />
-        {item.estado === 'COMPRADO' ? bloqueComprado : bloqueComprar}
-        {enCotizacion && esMio && (
-          <>
-            <div className="separador" />
-            <div className="enlaces">
-              <button type="button" className="enlace enlace--peligro" disabled={conflicto || ocupadoAlgo} onClick={() => setModal({ tipo: 'rechazar' })}>Rechazar el ítem…</button>
-            </div>
-          </>
-        )}
-      </div>
-    </section>
+      <section className={`card decision${flashDecision ? ' is-flash' : ''}`}>
+        <div className="card__cab"><h2>Precio, aprobación y compra</h2></div>
+        <div className="card__cuerpo">
+          {bloquePrecio}
+          <div className="separador" />
+          <BloqueCadena
+              cadena={cadena} cargando={cargandoCadena} error={necesitaCadena && !cargandoCadena ? cadenaRemota.error : null}
+              onReintentar={() => setReintentoCadena((n) => n + 1)} precioFijado={item.precioTotal != null}
+          />
+          <div className="separador" />
+          {item.estado === 'COMPRADO' ? bloqueComprado : bloqueComprar}
+          {enCotizacion && esMio && (
+              <>
+                <div className="separador" />
+                <div className="enlaces">
+                  <button type="button" className="enlace enlace--peligro" disabled={conflicto || ocupadoAlgo} onClick={() => setModal({ tipo: 'rechazar' })}>Rechazar el ítem…</button>
+                </div>
+              </>
+          )}
+        </div>
+      </section>
   )
 
   const barraMovil = puedeEditar && (
-    <div className="barra-movil">
-      <div className="barra-movil__txt">
-        {item.precioTotal != null
-          ? <><span>Total</span><b>{item.monedaTotal} {NF.format(item.precioTotal)}</b></>
-          : <><span>{cotizaciones.length} {cotizaciones.length === 1 ? 'cotización' : 'cotizaciones'}</span><b>Sin precio</b></>}
+      <div className="barra-movil">
+        <div className="barra-movil__txt">
+          {item.precioTotal != null
+              ? <><span>Total</span><b>{item.monedaTotal} {NF.format(item.precioTotal)}</b></>
+              : <><span>{cotizaciones.length} {cotizaciones.length === 1 ? 'cotización' : 'cotizaciones'}</span><b>Sin precio</b></>}
+        </div>
+        {paso === 'comprar'
+            ? <button type="button" className="btn btn--acento" disabled={elegidaVencida || ocupadoAlgo} onClick={() => setModal({ tipo: 'comprar' })}>Registrar la compra</button>
+            : paso === 'aprobacion'
+                ? <button type="button" className="btn btn--secundario" disabled><Svg k="candado" className="candado" />Esperando aprobación</button>
+                : <button type="button" className="btn btn--primario" onClick={() => setModal({ tipo: 'cotizacion', provId: null })}>+ Cotización</button>}
       </div>
-      {paso === 'comprar'
-        ? <button type="button" className="btn btn--acento" disabled={elegidaVencida || ocupadoAlgo} onClick={() => setModal({ tipo: 'comprar' })}>Registrar la compra</button>
-        : paso === 'aprobacion'
-          ? <button type="button" className="btn btn--secundario" disabled><Svg k="candado" className="candado" />Esperando aprobación</button>
-          : <button type="button" className="btn btn--primario" onClick={() => setModal({ tipo: 'cotizacion', provId: null })}>+ Cotización</button>}
-    </div>
   )
 
   return (
-    <main className="gestion-item">
-      <nav className="migas" aria-label="Migas">
-        <Link to="/bandeja">Bandeja</Link><span aria-hidden="true">›</span><span>Ítem <span className="num">#{item.id}</span></span>
-      </nav>
+      <main className="gestion-item">
+        <nav className="migas" aria-label="Migas">
+          <Link to="/bandeja">Bandeja</Link><span aria-hidden="true">›</span><span>Ítem <span className="num">#{item.id}</span></span>
+        </nav>
 
-      <div className="cabecera">
-        <div style={{ minWidth: 0 }}>
-          <div className="cabecera__titulo"><h1 className="titulo">{item.detalle}</h1></div>
-          <div className="cabecera__badges">{badgeGestion}{badgeAprob}</div>
-          <dl className="meta">
-            <div>
-              <dt>Solicitud</dt>
-              <dd>
-                {item.solicitudId != null ? <Link to={`/solicitudes/${item.solicitudId}`} className="num">#{item.solicitudId}</Link> : '—'}
-                {' · '}{item.solicitante}{item.sector ? ` · ${item.sector}` : ''}
-              </dd>
-            </div>
-            <div><dt>Cantidad</dt><dd className="num">{NFC.format(item.cantidad)}</dd></div>
-            <div><dt>Categoría</dt><dd>{item.categoria}</dd></div>
-            <div><dt>Urgencia</dt><dd><Urgencia valor={item.urgencia} /></dd></div>
-            <div><dt>La necesita</dt><dd className="num">{item.fechaNecesaria ? fmt(item.fechaNecesaria) : '—'}{hintNecesita}</dd></div>
-          </dl>
-        </div>
-        <div className="encargado">
-          <span className="avatar" aria-hidden="true">{item.encargadoId != null ? iniciales(nombreEncargado) : '—'}</span>
-          <span>Encargado<br /><b>{esMio && <><span className="vos">VOS</span>{' '}</>}{nombreEncargado}</b></span>
-        </div>
-      </div>
-
-      {conflicto && (
-        <Aviso
-          suelto role="alert" titulo="Alguien modificó este ítem mientras lo tenías abierto"
-          acciones={<Boton type="button" className="btn btn--primario btn--chico" ocupado={ocupado === 'recargar'} textoOcupado="Recargando…" onClick={recargarConflicto}>Recargar el ítem</Boton>}
-        >
-          Para no pisar sus cambios, recargá antes de seguir. <span className="codigo">CONFLICTO_VERSION · 409</span>
-        </Aviso>
-      )}
-      {ajeno && (
-        <Aviso
-          suelto tipo="info" icono="info" titulo={`Este ítem lo está gestionando ${item.encargadoNombre ?? 'otra persona'}`}
-          acciones={<Boton type="button" className="btn btn--secundario btn--chico" ocupado={ocupado === 'pasarmelo'} textoOcupado="Pasando…" onClick={pasarmelo}>Pasármelo</Boton>}
-        >
-          Podés ver todo, pero solo quien lo tiene asignado puede cotizar, fijar el precio o comprar.
-        </Aviso>
-      )}
-      {sinTomar && (
-        <Aviso
-          suelto tipo="info" icono="info" titulo="Este ítem todavía no lo tomó nadie"
-          acciones={<Boton type="button" className="btn btn--secundario btn--chico" ocupado={ocupado === 'tomar'} textoOcupado="Tomando…" onClick={tomar}>Tomarlo</Boton>}
-        >
-          Tomalo para cargar cotizaciones, fijar el precio y comprar.
-        </Aviso>
-      )}
-
-      <Recorrido item={item} cadena={cadena} />
-
-      <div className="grilla">
-        <div className="columna">{cardCotizaciones}{cardPedido}</div>
-        <aside className="lateral" aria-label="Precio, aprobación y compra">{cardDecision}</aside>
-      </div>
-
-      {barraMovil}
-
-      {modal?.tipo === 'cotizacion' && (
-        <ModalCotizacion
-          item={item}
-          proveedores={proveedores}
-          sugeridosIds={sugeridosIds}
-          provInicial={modal.provId}
-          onCerrar={() => setModal(null)}
-          onConflicto={activarConflicto}
-          onAvisar={avisar}
-          onReintentarProveedores={recargarProveedores}
-          onProveedorNuevo={(p) => setProveedores((previos) => ({
-            sugeridos: [...previos.sugeridos, p],
-            todos: previos.todos ? [...previos.todos, p] : previos.todos,
-          }))}
-          onGuardada={async (creada, presupuestoOk) => {
-            setModal(null)
-            if (creada?.id != null) {
-              setCotiNuevaId(creada.id)
-              despues(2400, () => setCotiNuevaId(null))
-            }
-            await recargar()
-            if (presupuestoOk) avisar('exito', 'Cotización cargada', creada ? `${nombreProv(normalizarCotizacion(creada, item.cantidad, null))} · ${creada.moneda ?? ''} ${creada.total != null ? NF.format(creada.total) : ''}`.trim() : undefined)
-          }}
-        />
-      )}
-      {modal?.tipo === 'comprar' && (
-        <ModalComprar
-          item={item}
-          elegida={elegida}
-          nombreElegida={elegida ? nombreProv(elegida) : ''}
-          cadena={cadena}
-          proveedores={proveedores}
-          sugeridosIds={sugeridosIds}
-          onCerrar={() => setModal(null)}
-          onConflicto={activarConflicto}
-          onReintentarProveedores={recargarProveedores}
-          onHecha={async (resp) => {
-            setModal(null)
-            await recargar()
-            resaltarDecision()
-            const orden = resp?.ordenNumero ?? resp?.orden?.numero ?? (typeof resp?.orden === 'string' ? resp.orden : null)
-            avisar('exito', 'Compra registrada', `${orden ? `Se sumó a la orden ${orden}. ` : ''}${item.solicitante} recibe el aviso.`)
-          }}
-        />
-      )}
-      {modal?.tipo === 'rechazar' && (
-        <ModalRechazar
-          item={item}
-          onCerrar={() => setModal(null)}
-          onConflicto={activarConflicto}
-          onHecho={async () => {
-            setModal(null)
-            await recargar()
-            avisar('info', 'Ítem rechazado', `${item.solicitante} recibe el aviso con el motivo.`)
-          }}
-        />
-      )}
-      {modal?.tipo === 'reinicio' && (
-        <ModalReinicio
-          texto={modal.texto}
-          onCerrar={() => setModal(null)}
-          onConfirmar={() => { const fn = modal.fn; setModal(null); fn() }}
-        />
-      )}
-
-      <div className="toasts" aria-live="polite">
-        {toasts.map((t) => (
-          <div key={t.clave} className={`toast toast--${t.tipo}`} role="status">
-            <Svg k={t.tipo === 'exito' ? 'check' : t.tipo === 'error' ? 'error' : 'info'} />
-            <div><b>{t.titulo}</b>{t.detalle && <span>{t.detalle}</span>}</div>
-            <button type="button" className="toast__cerrar" aria-label="Cerrar" onClick={() => setToasts((actuales) => actuales.filter((x) => x.clave !== t.clave))}>×</button>
+        <div className="cabecera">
+          <div style={{ minWidth: 0 }}>
+            <div className="cabecera__titulo"><h1 className="titulo">{item.detalle}</h1></div>
+            <div className="cabecera__badges">{badgeGestion}{badgeAprob}</div>
+            <dl className="meta">
+              <div>
+                <dt>Solicitud</dt>
+                <dd>
+                  {item.solicitudId != null ? <Link to={`/solicitudes/${item.solicitudId}`} className="num">#{item.solicitudId}</Link> : '—'}
+                  {' · '}{item.solicitante}{item.sector ? ` · ${item.sector}` : ''}
+                </dd>
+              </div>
+              <div><dt>Cantidad</dt><dd className="num">{NFC.format(item.cantidad)}</dd></div>
+              <div><dt>Categoría</dt><dd>{item.categoria}</dd></div>
+              <div><dt>Urgencia</dt><dd><Urgencia valor={item.urgencia} /></dd></div>
+              <div><dt>La necesita</dt><dd className="num">{item.fechaNecesaria ? fmt(item.fechaNecesaria) : '—'}{hintNecesita}</dd></div>
+            </dl>
           </div>
-        ))}
-      </div>
-    </main>
+          <div className="encargado">
+            <span className="avatar" aria-hidden="true">{item.encargadoId != null ? iniciales(nombreEncargado) : '—'}</span>
+            <span>Encargado<br /><b>{esMio && <><span className="vos">VOS</span>{' '}</>}{nombreEncargado}</b></span>
+          </div>
+        </div>
+
+        {conflicto && (
+            <Aviso
+                suelto role="alert" titulo="Alguien modificó este ítem mientras lo tenías abierto"
+                acciones={<Boton type="button" className="btn btn--primario btn--chico" ocupado={ocupado === 'recargar'} textoOcupado="Recargando…" onClick={recargarConflicto}>Recargar el ítem</Boton>}
+            >
+              Para no pisar sus cambios, recargá antes de seguir. <span className="codigo">CONFLICTO_VERSION · 409</span>
+            </Aviso>
+        )}
+        {ajeno && (
+            <Aviso
+                suelto tipo="info" icono="info" titulo={`Este ítem lo está gestionando ${item.encargadoNombre ?? 'otra persona'}`}
+                acciones={<Boton type="button" className="btn btn--secundario btn--chico" ocupado={ocupado === 'pasarmelo'} textoOcupado="Pasando…" onClick={pasarmelo}>Pasármelo</Boton>}
+            >
+              Podés ver todo, pero solo quien lo tiene asignado puede cotizar, fijar el precio o comprar.
+            </Aviso>
+        )}
+        {sinTomar && (
+            <Aviso
+                suelto tipo="info" icono="info" titulo="Este ítem todavía no lo tomó nadie"
+                acciones={<Boton type="button" className="btn btn--secundario btn--chico" ocupado={ocupado === 'tomar'} textoOcupado="Tomando…" onClick={tomar}>Tomarlo</Boton>}
+            >
+              Tomalo para cargar cotizaciones, fijar el precio y comprar.
+            </Aviso>
+        )}
+
+        <Recorrido item={item} cadena={cadena} />
+
+        <div className="grilla">
+          <div className="columna">{cardCotizaciones}{cardPedido}</div>
+          <aside className="lateral" aria-label="Precio, aprobación y compra">{cardDecision}</aside>
+        </div>
+
+        {barraMovil}
+
+        {modal?.tipo === 'cotizacion' && (
+            <ModalCotizacion
+                item={item}
+                proveedores={proveedores}
+                sugeridosIds={sugeridosIds}
+                provInicial={modal.provId}
+                onCerrar={() => setModal(null)}
+                onConflicto={activarConflicto}
+                onAvisar={avisar}
+                onReintentarProveedores={recargarProveedores}
+                onProveedorNuevo={(p) => setProveedores((previos) => ({
+                  sugeridos: [...previos.sugeridos, p],
+                  todos: previos.todos ? [...previos.todos, p] : previos.todos,
+                }))}
+                onGuardada={async (creada, presupuestoOk) => {
+                  setModal(null)
+                  if (creada?.id != null) {
+                    setCotiNuevaId(creada.id)
+                    despues(2400, () => setCotiNuevaId(null))
+                  }
+                  await recargar()
+                  if (presupuestoOk) avisar('exito', 'Cotización cargada', creada ? `${nombreProv(normalizarCotizacion(creada, item.cantidad, null))} · ${creada.moneda ?? ''} ${creada.total != null ? NF.format(creada.total) : ''}`.trim() : undefined)
+                }}
+            />
+        )}
+        {modal?.tipo === 'comprar' && (
+            <ModalComprar
+                item={item}
+                elegida={elegida}
+                nombreElegida={elegida ? nombreProv(elegida) : ''}
+                cadena={cadena}
+                proveedores={proveedores}
+                sugeridosIds={sugeridosIds}
+                onCerrar={() => setModal(null)}
+                onConflicto={activarConflicto}
+                onReintentarProveedores={recargarProveedores}
+                onHecha={async (resp) => {
+                  setModal(null)
+                  await recargar()
+                  resaltarDecision()
+                  const orden = resp?.ordenNumero ?? resp?.orden?.numero ?? (typeof resp?.orden === 'string' ? resp.orden : null)
+                  avisar('exito', 'Compra registrada', `${orden ? `Se sumó a la orden ${orden}. ` : ''}${item.solicitante} recibe el aviso.`)
+                }}
+            />
+        )}
+        {modal?.tipo === 'rechazar' && (
+            <ModalRechazar
+                item={item}
+                onCerrar={() => setModal(null)}
+                onConflicto={activarConflicto}
+                onHecho={async () => {
+                  setModal(null)
+                  await recargar()
+                  avisar('info', 'Ítem rechazado', `${item.solicitante} recibe el aviso con el motivo.`)
+                }}
+            />
+        )}
+        {modal?.tipo === 'reinicio' && (
+            <ModalReinicio
+                texto={modal.texto}
+                onCerrar={() => setModal(null)}
+                onConfirmar={() => { const fn = modal.fn; setModal(null); fn() }}
+            />
+        )}
+
+        <div className="toasts" aria-live="polite">
+          {toasts.map((t) => (
+              <div key={t.clave} className={`toast toast--${t.tipo}`} role="status">
+                <Svg k={t.tipo === 'exito' ? 'check' : t.tipo === 'error' ? 'error' : 'info'} />
+                <div><b>{t.titulo}</b>{t.detalle && <span>{t.detalle}</span>}</div>
+                <button type="button" className="toast__cerrar" aria-label="Cerrar" onClick={() => setToasts((actuales) => actuales.filter((x) => x.clave !== t.clave))}>×</button>
+              </div>
+          ))}
+        </div>
+      </main>
   )
 }

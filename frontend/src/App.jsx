@@ -45,7 +45,7 @@ const rutasPendientes = [
     [accesos.ordenes, '/ordenes/:id', 'Detalle de la orden', obtenerOrden],
     [accesos.catalogo, '/catalogo/proveedores', 'Proveedores'],
     [accesos.catalogo, '/catalogo/categorias', 'Categorías'],
-    [accesos.reglas], [accesos.reportes],
+    [accesos.reglas],
 ]
 
 export default function App() {

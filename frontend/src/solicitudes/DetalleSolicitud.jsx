@@ -292,41 +292,46 @@ function Pasos({ cadena }) {
 
 function CadenaItem({ item, abierto }) {
   const [reintento, setReintento] = useState(0)
-  const [remota, setRemota] = useState({ datos: null, cargando: false, error: null })
+  const [remota, setRemota] = useState({ paraClave: null, datos: null, error: null })
   const embebida = item.cadena ? normalizarCadena(item.cadena) : null
+  const hayEmbebida = embebida != null
   const tienePrecio = item.precioTotal != null
+  const itemId = item.id
+  // "Cargando" se deriva: hasta que no llega la respuesta de este ítem / intento, `paraClave` no coincide.
+  const claveIntento = `${itemId}|${reintento}`
+  const cargando = tienePrecio && !hayEmbebida && abierto && remota.paraClave !== claveIntento
+  const errorRemoto = cargando ? null : remota.error
 
   // La cadena se pide recién cuando el ítem se abre y vuelve a pedirse si cambia algo relevante
   // (precio, estado del ítem o de la aprobación), así el polling del padre la mantiene al día.
   useEffect(() => {
-    if (item.cadena || !abierto || !tienePrecio) return undefined
+    if (hayEmbebida || !abierto || !tienePrecio) return undefined
     let activo = true
-    setRemota((previa) => ({ ...previa, cargando: true, error: null }))
-    obtenerAprobacion(item.id)
-        .then((datos) => { if (activo) setRemota({ datos: normalizarCadena(datos), cargando: false, error: null }) })
+    obtenerAprobacion(itemId)
+        .then((datos) => { if (activo) setRemota({ paraClave: claveIntento, datos: normalizarCadena(datos), error: null }) })
         .catch((error) => {
           if (!activo) return
           // 404: la cadena todavía no existe.
-          setRemota({ datos: null, cargando: false, error: error?.status === 404 ? null : error })
+          setRemota({ paraClave: claveIntento, datos: null, error: error?.status === 404 ? null : error })
         })
     return () => { activo = false }
-  }, [abierto, item.cadena, item.id, tienePrecio, item.estado, item.estadoAprobacion, item.precioTotal, item.monedaTotal, reintento])
+  }, [abierto, hayEmbebida, itemId, tienePrecio, item.estado, item.estadoAprobacion, item.precioTotal, item.monedaTotal, claveIntento])
 
   const cadena = embebida ?? (tienePrecio ? remota.datos : null)
   const vacia = 'Todavía no hay cadena. Se arma cuando Compras fije el precio total del ítem, según el monto.'
   let cuerpo
   if (!tienePrecio && !embebida) {
     cuerpo = <div className="cadena__vacia">{vacia}</div>
-  } else if (!cadena && remota.error) {
+  } else if (!cadena && errorRemoto) {
     cuerpo = (
         <div className="cadena__vacia cadena__vacia--error" role="alert">
-          {remota.error.status === 403 ? 'No tenés permiso para ver la cadena de aprobación.' : (remota.error.mensaje ?? 'No se pudo cargar la cadena.')}
-          {remota.error.status !== 403 && (
+          {errorRemoto.status === 403 ? 'No tenés permiso para ver la cadena de aprobación.' : (errorRemoto.mensaje ?? 'No se pudo cargar la cadena.')}
+          {errorRemoto.status !== 403 && (
               <button type="button" className="btn btn--secundario btn--chico" onClick={() => setReintento((n) => n + 1)}>Reintentar</button>
           )}
         </div>
     )
-  } else if (!cadena && (remota.cargando || !abierto)) {
+  } else if (!cadena && (cargando || !abierto)) {
     cuerpo = <div className="cadena__vacia" role="status"><span className="esq" style={{ width: '60%' }} /></div>
   } else if (!cadena) {
     cuerpo = <div className="cadena__vacia">{vacia}</div>
@@ -397,13 +402,12 @@ function Resultado({ item, esperaAprobacion }) {
 function ItemCard({ item, indice, solicitud, destacado, onEditar, onQuitar }) {
   const abiertoPorDefecto = item.estado === 'EN_COTIZACION' || item.estado === 'RECHAZADO'
       || (solicitud.estado !== 'EN_REVISION' && indice === 0)
-  const [abierto, setAbierto] = useState(abiertoPorDefecto)
+  // Estado derivado: lo que el usuario abrió/cerró a mano manda; si no, el valor por defecto o el resaltado.
+  // Cuando `destacado` abre el <details>, su evento `toggle` fija `abiertoManual` y queda abierto.
+  const [abiertoManual, setAbiertoManual] = useState(null)
+  const abierto = abiertoManual ?? (abiertoPorDefecto || destacado)
   const [visto, setVisto] = useState(abiertoPorDefecto) // una vez abierto, Adjuntos queda montado
   const editable = item.estado === 'PENDIENTE' && solicitud.estado === 'EN_REVISION'
-
-  useEffect(() => {
-    if (destacado) setAbierto(true)
-  }, [destacado])
 
   const mismaMoneda = item.precioTotal != null && item.monedaTotal === item.monedaEstimada
   const sube = mismaMoneda && item.precioTotal > item.precioEstimado
@@ -418,7 +422,7 @@ function ItemCard({ item, indice, solicitud, destacado, onEditar, onQuitar }) {
           open={abierto}
           onToggle={(e) => {
             const abiertoAhora = e.currentTarget.open
-            setAbierto(abiertoAhora)
+            setAbiertoManual(abiertoAhora)
             if (abiertoAhora) setVisto(true)
           }}
       >
@@ -974,7 +978,8 @@ export default function DetalleSolicitud() {
   }
 
   // "EN VIVO": cada 15 s, solo si la solicitud está EN_REVISION y la pestaña está visible.
-  const enVivo = datos?.estado === 'EN_REVISION'
+  const estadoSolicitud = datos?.estado
+  const enVivo = estadoSolicitud === 'EN_REVISION'
   const refrescarRef = useRef(refrescar)
   useEffect(() => { refrescarRef.current = refrescar })
   useEffect(() => {
@@ -986,11 +991,12 @@ export default function DetalleSolicitud() {
       clearInterval(intervalo)
       document.removeEventListener('visibilitychange', tick)
     }
-  }, [enVivo, id])
+  }, [enVivo])
 
+  const solicitudIdTitulo = datos?.id
   useEffect(() => {
-    if (datos) document.title = `Solicitud #${datos.id} · Compras`
-  }, [datos?.id])
+    if (solicitudIdTitulo != null) document.title = `Solicitud #${solicitudIdTitulo} · Compras`
+  }, [solicitudIdTitulo])
 
   /* ---------- Estados de carga y error ---------- */
   if (consulta?.id !== id) return <Esqueleto />

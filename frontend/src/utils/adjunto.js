@@ -41,3 +41,43 @@ export function obtenerEtiquetaExt(nombre = '', contentType = '') {
   const etiqueta = (extension ?? subtipo ?? 'DOC').toUpperCase()
   return etiqueta === 'JPEG' ? 'JPG' : etiqueta.slice(0, 4)
 }
+
+// Solo estos tipos se muestran en una pestaña: un blob: hereda el origen de la app,
+// así que cualquier otro contenido (por ejemplo HTML) se descarga en lugar de abrirse.
+const TIPOS_VISUALIZABLES = ACCEPT_ADJUNTO.split(',')
+
+/**
+ * Abre (PDF, JPG, PNG) o descarga un adjunto con Authorization, vía blob.
+ * `descargar(adjuntoId)` devuelve el Blob (p. ej. descargarAdjuntoItem); se recibe por parámetro
+ * para que este módulo no importe los de api/ (que a su vez importan `adjunto`).
+ */
+export async function abrirAdjuntoBlob({
+                                         descargar, adjuntoId, archivoLocal = null, nombre = 'archivo',
+                                       }) {
+  // La pestaña se abre antes del await para que el navegador la asocie al clic.
+  // No se usa 'noopener' en window.open porque con él siempre devuelve null.
+  const ventana = window.open('', '_blank')
+  if (ventana) ventana.opener = null
+
+  try {
+    const blob = archivoLocal ?? await descargar(adjuntoId)
+    const url = URL.createObjectURL(blob)
+
+    if (ventana && !ventana.closed && TIPOS_VISUALIZABLES.includes(blob.type.split(';')[0])) {
+      ventana.location.replace(url)
+    } else {
+      ventana?.close()
+      const enlace = document.createElement('a')
+      enlace.href = url
+      enlace.download = nombre
+      document.body.appendChild(enlace)
+      enlace.click()
+      enlace.remove()
+    }
+
+    setTimeout(() => URL.revokeObjectURL(url), 60_000)
+  } catch (error) {
+    ventana?.close()
+    throw error
+  }
+}

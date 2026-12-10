@@ -6,7 +6,7 @@ import {
   descargarAdjuntoItem, listarAdjuntosItem, subirAdjuntoItem,
 } from '../api/solicitudes.js'
 import {
-  ACCEPT_ADJUNTO, formatearTamanoAdjunto, obtenerEtiquetaExt, obtenerTipoAdjunto,
+  abrirAdjuntoBlob, ACCEPT_ADJUNTO, formatearTamanoAdjunto, obtenerEtiquetaExt, obtenerTipoAdjunto,
   validarArchivoAdjunto,
 } from '../utils/adjunto.js'
 import './Adjuntos.css'
@@ -16,41 +16,6 @@ const API = {
   cotizacion: {
     listar: listarAdjuntosCotizacion, subir: subirAdjuntoCotizacion, descargar: descargarAdjuntoCotizacion,
   },
-}
-
-// Solo estos tipos se muestran en una pestaña: un blob: hereda el origen de la app,
-// así que cualquier otro contenido (por ejemplo HTML) se descarga en lugar de abrirse.
-const TIPOS_VISUALIZABLES = ACCEPT_ADJUNTO.split(',')
-
-export async function abrirAdjuntoBlob({
-  tipo = 'item', adjuntoId, archivoLocal = null, nombre = 'archivo',
-}) {
-  // La pestaña se abre antes del await para que el navegador la asocie al clic.
-  // No se usa 'noopener' en window.open porque con él siempre devuelve null.
-  const ventana = window.open('', '_blank')
-  if (ventana) ventana.opener = null
-
-  try {
-    const blob = archivoLocal ?? await API[tipo].descargar(adjuntoId)
-    const url = URL.createObjectURL(blob)
-
-    if (ventana && !ventana.closed && TIPOS_VISUALIZABLES.includes(blob.type.split(';')[0])) {
-      ventana.location.replace(url)
-    } else {
-      ventana?.close()
-      const enlace = document.createElement('a')
-      enlace.href = url
-      enlace.download = nombre
-      document.body.appendChild(enlace)
-      enlace.click()
-      enlace.remove()
-    }
-
-    setTimeout(() => URL.revokeObjectURL(url), 60_000)
-  } catch (error) {
-    ventana?.close()
-    throw error
-  }
 }
 
 function normalizar(dto) {
@@ -96,12 +61,12 @@ function Icono({ nombre }) {
     quitar: <path d="M6 6l12 12M18 6L6 18" />,
   }
   return (
-    <svg
-      viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6"
-      strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false"
-    >
-      {trazos[nombre]}
-    </svg>
+      <svg
+          viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6"
+          strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false"
+      >
+        {trazos[nombre]}
+      </svg>
   )
 }
 
@@ -116,21 +81,21 @@ export default function Adjuntos(props) {
 }
 
 function AdjuntosDeEntidad({
-  tipo = 'item',
-  entidadId = null,
-  soloLectura = false,
-  multiple = true,
-  adjuntosIniciales = null,
-  cargarAlMontar = false,
-  archivosMemoria = null,
-  onChangeArchivosMemoria = null,
-  onCambio = null,
-  onError = null,
-  onChangeErrores = null,
-  textoVacio = 'Sin adjuntos',
-  compacto = false,
-  modoClip = false,
-}) {
+                             tipo = 'item',
+                             entidadId = null,
+                             soloLectura = false,
+                             multiple = true,
+                             adjuntosIniciales = null,
+                             cargarAlMontar = false,
+                             archivosMemoria = null,
+                             onChangeArchivosMemoria = null,
+                             onCambio = null,
+                             onError = null,
+                             onChangeErrores = null,
+                             textoVacio = 'Sin adjuntos',
+                             compacto = false,
+                             modoClip = false,
+                           }) {
   const enMemoria = entidadId == null
   const debeCargar = cargarAlMontar && !enMemoria
 
@@ -146,8 +111,8 @@ function AdjuntosDeEntidad({
   const base = cargados ?? adjuntosIniciales ?? []
   const remotos = unirPorId(base, subidos).map(normalizar)
   const pendientes = enMemoria
-    ? (archivosMemoria ?? []).map((file) => entradaLocal(file, { estado: 'pendiente' }))
-    : []
+      ? (archivosMemoria ?? []).map((file) => entradaLocal(file, { estado: 'pendiente' }))
+      : []
   const entradas = [...remotos, ...pendientes, ...locales]
 
   const cargando = debeCargar && cargados === null && !errorCarga
@@ -169,18 +134,18 @@ function AdjuntosDeEntidad({
     if (!debeCargar) return undefined
     let activo = true
     API[tipo].listar(entidadId)
-      .then((lista) => {
-        if (!activo) return
-        if (!Array.isArray(lista)) throw new Error('Respuesta inesperada')
-        setCargados(lista)
-        vigente.current.onCambio?.(unirPorId(lista, subidosRef.current).map(normalizar))
-      })
-      .catch((error) => {
-        if (!activo) return
-        const mensaje = error.mensaje || 'No se pudieron cargar los adjuntos'
-        setErrorCarga(mensaje)
-        vigente.current.onError?.(mensaje)
-      })
+        .then((lista) => {
+          if (!activo) return
+          if (!Array.isArray(lista)) throw new Error('Respuesta inesperada')
+          setCargados(lista)
+          vigente.current.onCambio?.(unirPorId(lista, subidosRef.current).map(normalizar))
+        })
+        .catch((error) => {
+          if (!activo) return
+          const mensaje = error.mensaje || 'No se pudieron cargar los adjuntos'
+          setErrorCarga(mensaje)
+          vigente.current.onError?.(mensaje)
+        })
     return () => { activo = false }
   }, [debeCargar, tipo, entidadId, intentoCarga])
 
@@ -193,9 +158,9 @@ function AdjuntosDeEntidad({
     const clave = claveDeArchivo(file)
     const entrada = entradaLocal(file, { estado: 'subiendo' })
     setLocales((previas) => (
-      previas.some((e) => e.clave === clave)
-        ? previas.map((e) => (e.clave === clave ? entrada : e))
-        : [...previas, entrada]
+        previas.some((e) => e.clave === clave)
+            ? previas.map((e) => (e.clave === clave ? entrada : e))
+            : [...previas, entrada]
     ))
 
     let dto
@@ -204,7 +169,7 @@ function AdjuntosDeEntidad({
     } catch (error) {
       const mensaje = error.mensaje || 'No se pudo subir el archivo'
       setLocales((previas) => previas.map((e) => (
-        e.clave === clave ? { ...e, estado: 'error', error: mensaje, reintentable: true } : e
+          e.clave === clave ? { ...e, estado: 'error', error: mensaje, reintentable: true } : e
       )))
       vigente.current.onError?.(mensaje)
       return
@@ -258,7 +223,7 @@ function AdjuntosDeEntidad({
     setAbriendo((previas) => new Set(previas).add(clave))
     setErroresVer((previos) => ({ ...previos, [clave]: null }))
     try {
-      await abrirAdjuntoBlob({ tipo, adjuntoId: entrada.id, nombre: entrada.nombre })
+      await abrirAdjuntoBlob({ descargar: API[tipo].descargar, adjuntoId: entrada.id, nombre: entrada.nombre })
     } catch (error) {
       const mensaje = error.mensaje || 'No se pudo abrir el archivo'
       setErroresVer((previos) => ({ ...previos, [clave]: mensaje }))
@@ -286,23 +251,23 @@ function AdjuntosDeEntidad({
   }
 
   const input = (
-    <input
-      type="file"
-      className="sr-only"
-      accept={ACCEPT_ADJUNTO}
-      multiple={multiple}
-      aria-label={multiple ? 'Adjuntar archivos' : 'Adjuntar archivo'}
-      onChange={(e) => {
-        agregar(e.target.files)
-        e.target.value = ''
-      }}
-    />
+      <input
+          type="file"
+          className="sr-only"
+          accept={ACCEPT_ADJUNTO}
+          multiple={multiple}
+          aria-label={multiple ? 'Adjuntar archivos' : 'Adjuntar archivo'}
+          onChange={(e) => {
+            agregar(e.target.files)
+            e.target.value = ''
+          }}
+      />
   )
 
   if (modoClip) {
     if (cargando) {
       return (
-        <span className="adjuntos-clips">
+          <span className="adjuntos-clips">
           <button type="button" className="adjunto-clip" disabled aria-label="Cargando adjuntos">
             <span className="adjunto-spinner" />
           </button>
@@ -311,10 +276,10 @@ function AdjuntosDeEntidad({
     }
     if (errorCarga) {
       return (
-        <span className="adjuntos-clips">
+          <span className="adjuntos-clips">
           <button
-            type="button" className="adjunto-clip adjunto-clip--error"
-            title={errorCarga} aria-label={`${errorCarga}. Reintentar`} onClick={reintentarCarga}
+              type="button" className="adjunto-clip adjunto-clip--error"
+              title={errorCarga} aria-label={`${errorCarga}. Reintentar`} onClick={reintentarCarga}
           >
             <Icono nombre="reintentar" />
           </button>
@@ -322,178 +287,178 @@ function AdjuntosDeEntidad({
       )
     }
     return (
-      <span className="adjuntos-clips">
+        <span className="adjuntos-clips">
         {entradas.map((entrada) => {
           if (entrada.estado === 'subido') {
             const ocupado = abriendo.has(entrada.clave)
             const error = erroresVer[entrada.clave]
             const etiqueta = ocupado ? `Abriendo ${entrada.nombre}…` : `Ver ${entrada.nombre}`
             return (
-              <button
-                key={entrada.clave} type="button"
-                className={`adjunto-clip${error ? ' adjunto-clip--error' : ''}`}
-                disabled={ocupado} title={error ?? etiqueta} aria-label={etiqueta}
-                onClick={() => ver(entrada)}
-              >
-                {ocupado ? <span className="adjunto-spinner" /> : <Icono nombre="documento" />}
-              </button>
+                <button
+                    key={entrada.clave} type="button"
+                    className={`adjunto-clip${error ? ' adjunto-clip--error' : ''}`}
+                    disabled={ocupado} title={error ?? etiqueta} aria-label={etiqueta}
+                    onClick={() => ver(entrada)}
+                >
+                  {ocupado ? <span className="adjunto-spinner" /> : <Icono nombre="documento" />}
+                </button>
             )
           }
           if (entrada.estado === 'subiendo') {
             return (
-              <button
-                key={entrada.clave} type="button" className="adjunto-clip" disabled
-                title="Subiendo…" aria-label={`Subiendo ${entrada.nombre}…`}
-              >
-                <span className="adjunto-spinner" />
-              </button>
+                <button
+                    key={entrada.clave} type="button" className="adjunto-clip" disabled
+                    title="Subiendo…" aria-label={`Subiendo ${entrada.nombre}…`}
+                >
+                  <span className="adjunto-spinner" />
+                </button>
             )
           }
           const hayError = entrada.estado === 'error'
           const clase = `adjunto-clip${hayError ? ' adjunto-clip--error' : ''}`
           return (
-            <span key={entrada.clave} className="adjuntos-clips">
+              <span key={entrada.clave} className="adjuntos-clips">
               {entrada.reintentable && (
-                <button
-                  type="button" className={clase} title={`${entrada.error} Reintentar`}
-                  aria-label={`Reintentar la subida de ${entrada.nombre}`}
-                  onClick={() => subir(entrada.file)}
-                >
-                  <Icono nombre="reintentar" />
-                </button>
+                  <button
+                      type="button" className={clase} title={`${entrada.error} Reintentar`}
+                      aria-label={`Reintentar la subida de ${entrada.nombre}`}
+                      onClick={() => subir(entrada.file)}
+                  >
+                    <Icono nombre="reintentar" />
+                  </button>
               )}
-              {!soloLectura && (
-                <button
-                  type="button" className={clase}
-                  title={hayError ? `${entrada.error} Descartar` : `Quitar ${entrada.nombre}`}
-                  aria-label={hayError ? `Descartar ${entrada.nombre}` : `Quitar ${entrada.nombre}`}
-                  onClick={() => quitar(entrada)}
-                >
-                  <Icono nombre="quitar" />
-                </button>
-              )}
+                {!soloLectura && (
+                    <button
+                        type="button" className={clase}
+                        title={hayError ? `${entrada.error} Descartar` : `Quitar ${entrada.nombre}`}
+                        aria-label={hayError ? `Descartar ${entrada.nombre}` : `Quitar ${entrada.nombre}`}
+                        onClick={() => quitar(entrada)}
+                    >
+                      <Icono nombre="quitar" />
+                    </button>
+                )}
             </span>
           )
         })}
-        {entradas.length === 0 && puedeAgregar && (
-          <label
-            className={`adjunto-clip adjunto-clip--falta${arrastrando ? ' is-arrastrando' : ''}`}
-            title="Adjuntar presupuesto"
-            {...eventosArrastre}
-          >
-            <Icono nombre="clip" />
-            {input}
-          </label>
-        )}
-        {entradas.length === 0 && !puedeAgregar && <span className="sr-only">{textoVacio}</span>}
+          {entradas.length === 0 && puedeAgregar && (
+              <label
+                  className={`adjunto-clip adjunto-clip--falta${arrastrando ? ' is-arrastrando' : ''}`}
+                  title="Adjuntar presupuesto"
+                  {...eventosArrastre}
+              >
+                <Icono nombre="clip" />
+                {input}
+              </label>
+          )}
+          {entradas.length === 0 && !puedeAgregar && <span className="sr-only">{textoVacio}</span>}
       </span>
     )
   }
 
   return (
-    <div className="adjuntos">
-      {puedeAgregar && (
-        <label
-          className={[
-            'adjuntos-zona',
-            compacto && 'adjuntos-zona--compacta',
-            arrastrando && 'is-arrastrando',
-          ].filter(Boolean).join(' ')}
-          {...eventosArrastre}
-        >
-          {compacto ? (
-            <>
-              <Icono nombre="clip" />
-              <span>
+      <div className="adjuntos">
+        {puedeAgregar && (
+            <label
+                className={[
+                  'adjuntos-zona',
+                  compacto && 'adjuntos-zona--compacta',
+                  arrastrando && 'is-arrastrando',
+                ].filter(Boolean).join(' ')}
+                {...eventosArrastre}
+            >
+              {compacto ? (
+                  <>
+                    <Icono nombre="clip" />
+                    <span>
                 {tipo === 'cotizacion' ? 'Adjuntar presupuesto (PDF o imagen)' : 'Adjuntar archivo (PDF o imagen)'}
-                <span className="adjuntos-zona__opcional"> · opcional</span>
+                      <span className="adjuntos-zona__opcional"> · opcional</span>
               </span>
-            </>
-          ) : (
-            <>
-              <Icono nombre="subir" />
-              <span>
+                  </>
+              ) : (
+                  <>
+                    <Icono nombre="subir" />
+                    <span>
                 <strong>{multiple ? 'Arrastrá archivos' : 'Arrastrá un archivo'}</strong> o {multiple ? 'elegilos' : 'elegilo'}
               </span>
-              <small>PDF, JPG o PNG · hasta 10 MB</small>
-            </>
-          )}
-          {input}
-        </label>
-      )}
+                    <small>PDF, JPG o PNG · hasta 10 MB</small>
+                  </>
+              )}
+              {input}
+            </label>
+        )}
 
-      {cargando && (
-        <p className="adjuntos-estado" role="status">
-          <span className="adjunto-spinner" /> Cargando adjuntos…
-        </p>
-      )}
+        {cargando && (
+            <p className="adjuntos-estado" role="status">
+              <span className="adjunto-spinner" /> Cargando adjuntos…
+            </p>
+        )}
 
-      {errorCarga && (
-        <p className="adjuntos-estado adjuntos-estado--error" role="alert">
-          {errorCarga}
-          <button type="button" className="adjunto-boton" onClick={reintentarCarga}>Reintentar</button>
-        </p>
-      )}
+        {errorCarga && (
+            <p className="adjuntos-estado adjuntos-estado--error" role="alert">
+              {errorCarga}
+              <button type="button" className="adjunto-boton" onClick={reintentarCarga}>Reintentar</button>
+            </p>
+        )}
 
-      {entradas.length > 0 && (
-        <ul className={`adjuntos-lista${puedeAgregar ? '' : ' adjuntos-lista--sin-margen'}`}>
-          {entradas.map((entrada) => {
-            const { estado, nombre } = entrada
-            const ocupado = abriendo.has(entrada.clave)
-            const error = estado === 'error' ? entrada.error : erroresVer[entrada.clave]
-            const peso = formatearTamanoAdjunto(entrada.tamano)
-            let detalle = peso
-            if (estado === 'pendiente') detalle = `${peso} · se sube al enviar`
-            if (estado === 'subiendo') detalle = 'Subiendo…'
+        {entradas.length > 0 && (
+            <ul className={`adjuntos-lista${puedeAgregar ? '' : ' adjuntos-lista--sin-margen'}`}>
+              {entradas.map((entrada) => {
+                const { estado, nombre } = entrada
+                const ocupado = abriendo.has(entrada.clave)
+                const error = estado === 'error' ? entrada.error : erroresVer[entrada.clave]
+                const peso = formatearTamanoAdjunto(entrada.tamano)
+                let detalle = peso
+                if (estado === 'pendiente') detalle = `${peso} · se sube al enviar`
+                if (estado === 'subiendo') detalle = 'Subiendo…'
 
-            return (
-              <li key={entrada.clave} className={`adjunto-item adjunto-item--${estado}`}>
+                return (
+                    <li key={entrada.clave} className={`adjunto-item adjunto-item--${estado}`}>
                 <span
-                  className={`adjunto-item__tipo adjunto-item__tipo--${obtenerTipoAdjunto(nombre, entrada.contentType)}`}
-                  aria-hidden="true"
+                    className={`adjunto-item__tipo adjunto-item__tipo--${obtenerTipoAdjunto(nombre, entrada.contentType)}`}
+                    aria-hidden="true"
                 >
                   {obtenerEtiquetaExt(nombre, entrada.contentType)}
                 </span>
-                <div className="adjunto-item__info">
-                  <strong title={nombre}>{nombre}</strong>
-                  {error
-                    ? <span className="adjunto-item__error" role="alert">{error}</span>
-                    : <span>{detalle}</span>}
-                </div>
-                <div className="adjunto-item__acciones">
-                  {estado === 'subiendo' && <span className="adjunto-spinner" aria-hidden="true" />}
-                  {estado === 'subido' && (
-                    <button
-                      type="button" className="adjunto-boton" disabled={ocupado}
-                      aria-label={ocupado ? undefined : `Ver ${nombre}`} onClick={() => ver(entrada)}
-                    >
-                      {ocupado ? 'Abriendo…' : 'Ver'}
-                    </button>
-                  )}
-                  {estado === 'error' && entrada.reintentable && !soloLectura && (
-                    <button type="button" className="adjunto-boton" onClick={() => subir(entrada.file)}>
-                      Reintentar
-                    </button>
-                  )}
-                  {(estado === 'pendiente' || estado === 'error') && !soloLectura && (
-                    <button
-                      type="button" className="adjunto-boton"
-                      aria-label={`${estado === 'error' ? 'Descartar' : 'Quitar'} ${nombre}`}
-                      onClick={() => quitar(entrada)}
-                    >
-                      {estado === 'error' ? 'Descartar' : 'Quitar'}
-                    </button>
-                  )}
-                </div>
-              </li>
-            )
-          })}
-        </ul>
-      )}
+                      <div className="adjunto-item__info">
+                        <strong title={nombre}>{nombre}</strong>
+                        {error
+                            ? <span className="adjunto-item__error" role="alert">{error}</span>
+                            : <span>{detalle}</span>}
+                      </div>
+                      <div className="adjunto-item__acciones">
+                        {estado === 'subiendo' && <span className="adjunto-spinner" aria-hidden="true" />}
+                        {estado === 'subido' && (
+                            <button
+                                type="button" className="adjunto-boton" disabled={ocupado}
+                                aria-label={ocupado ? undefined : `Ver ${nombre}`} onClick={() => ver(entrada)}
+                            >
+                              {ocupado ? 'Abriendo…' : 'Ver'}
+                            </button>
+                        )}
+                        {estado === 'error' && entrada.reintentable && !soloLectura && (
+                            <button type="button" className="adjunto-boton" onClick={() => subir(entrada.file)}>
+                              Reintentar
+                            </button>
+                        )}
+                        {(estado === 'pendiente' || estado === 'error') && !soloLectura && (
+                            <button
+                                type="button" className="adjunto-boton"
+                                aria-label={`${estado === 'error' ? 'Descartar' : 'Quitar'} ${nombre}`}
+                                onClick={() => quitar(entrada)}
+                            >
+                              {estado === 'error' ? 'Descartar' : 'Quitar'}
+                            </button>
+                        )}
+                      </div>
+                    </li>
+                )
+              })}
+            </ul>
+        )}
 
-      {entradas.length === 0 && !puedeAgregar && !cargando && !errorCarga && (
-        <p className="adjuntos-estado adjuntos-estado--vacio">{textoVacio}</p>
-      )}
-    </div>
+        {entradas.length === 0 && !puedeAgregar && !cargando && !errorCarga && (
+            <p className="adjuntos-estado adjuntos-estado--vacio">{textoVacio}</p>
+        )}
+      </div>
   )
 }
