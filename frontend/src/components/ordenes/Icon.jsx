@@ -12,6 +12,10 @@ const PATHS = {
   chevron: <path d="M9 6l6 6-6 6" />,
   vacio: <circle cx="12" cy="12" r="8" strokeDasharray="3 3" />,
   mas: <path d="M12 5v14M5 12h14" />,
+  x: <path d="M6 6l12 12M18 6L6 18" />,
+  candado: (<><rect x="5" y="11" width="14" height="9" rx="2" /><path d="M8 11V8a4 4 0 018 0v3" /></>),
+  clip: <path d="M21 12.5l-8.5 8.5a5 5 0 01-7-7L14 5.5a3.3 3.3 0 014.7 4.7L10.2 18.7a1.7 1.7 0 01-2.4-2.4L15.5 8.6" />,
+  doc: (<><path d="M7 3h7l5 5v13H7z" /><path d="M14 3v5h5" /></>),
   sinResultados: (<><circle cx="11" cy="11" r="7" /><path d="M20 20l-3.5-3.5M8.5 11h5" /></>),
 };
 

@@ -7,7 +7,7 @@ export const URGENCIAS = {
 export { extraerLista } from './paginas';
 
 // "2026-12-10" se interpreta en hora local (new Date('2026-12-10') lo corre un día en Argentina)
-function fechaLocal(valor) {
+export function fechaLocal(valor) {
   const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(valor));
   return m ? new Date(+m[1], +m[2] - 1, +m[3]) : new Date(valor);
 }
