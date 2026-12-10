@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
-import { listarCategorias } from '../../api/categorias.js'
-import { crearSolicitud, subirAdjuntoItem } from '../../api/solicitudes.js'
-import Adjuntos from '../../components/Adjuntos.jsx'
+import { listarCategorias } from "../api/categorias.js";
+import { crearSolicitud, subirAdjuntoItem } from "../api/solicitudes.js";
+import Adjuntos from "../components/Adjuntos.jsx";
 import './NuevaSolicitud.css'
 
 const URGENCIAS = [

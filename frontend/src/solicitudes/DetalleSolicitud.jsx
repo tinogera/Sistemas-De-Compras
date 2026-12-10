@@ -1,10 +1,10 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router'
-import { obtenerAprobacion } from '../../api/aprobaciones.js'
-import { cancelarItem, cancelarSolicitud, editarItem, obtenerSolicitud } from '../../api/solicitudes.js'
-import Adjuntos from '../../components/Adjuntos.jsx'
-import EstadoPeticion from '../../components/EstadoPeticion.jsx'
-import PaginaEstado from '../../components/PaginaEstado.jsx'
+import { obtenerAprobacion } from "../api/aprobaciones.js";
+import { cancelarItem, cancelarSolicitud, editarItem, obtenerSolicitud } from "../api/solicitudes.js";
+import Adjuntos from "../components/Adjuntos.jsx";
+import EstadoPeticion from "../components/EstadoPeticion.jsx";
+import PaginaEstado from "../components/PaginaEstado.jsx";
 import './DetalleSolicitud.css'
 
 const INTERVALO_VIVO_MS = 15000

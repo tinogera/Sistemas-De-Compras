@@ -13,8 +13,8 @@ import Login from './pages/Login.jsx'
 import Reportes from './pages/reportes/Reportes.jsx'
 import Sectores from './pages/admin/Sectores.jsx'
 import Usuarios from './pages/admin/Usuarios.jsx'
-import DetalleSolicitud from './pages/solicitudes/DetalleSolicitud.jsx'
-import NuevaSolicitud from './pages/solicitudes/NuevaSolicitud.jsx'
+import DetalleSolicitud from './solicitudes/DetalleSolicitud.jsx'
+import NuevaSolicitud from './solicitudes/NuevaSolicitud.jsx'
 
 function SinPermiso() {
     const { state } = useLocation()
