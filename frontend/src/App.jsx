@@ -31,6 +31,11 @@ const rutasAdmin = [
     [accesos.sectores, <Sectores />],
 ]
 
+const rutasAdmin = [
+  [accesos.usuarios, <Usuarios />],
+  [accesos.sectores, <Sectores />],
+]
+
 const rutasPendientes = [
     [accesos.solicitudes],
     [accesos.aprobaciones],
