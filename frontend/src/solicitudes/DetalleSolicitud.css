@@ -232,29 +232,6 @@
   .paso__motivo { margin-top: 8px; padding: 8px 10px; border-left: 2px solid var(--peligro); background: rgba(240, 138, 126, .06); font-size: 13px; color: var(--texto-2); }
   .paralelo { font: 600 10px var(--mono); letter-spacing: .06em; color: var(--curso); margin-bottom: 6px; }
 
-  /* ---------- Historial ---------- */
-  .hist-filtro { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 14px; }
-  .hist-filtro button { height: 26px; padding: 0 10px; border-radius: 999px; border: 1px solid var(--borde); background: transparent; color: var(--apagado); font: 600 12px var(--sans); cursor: pointer; }
-  .hist-filtro button[aria-pressed="true"] { background: var(--superficie-2); color: var(--texto); border-color: var(--borde-fuerte); }
-  .envivo { display: inline-flex; align-items: center; gap: 6px; font: 500 11px var(--mono); color: var(--apagado); }
-  .envivo i { width: 7px; height: 7px; border-radius: 50%; background: var(--exito); box-shadow: 0 0 0 3px rgba(127, 207, 151, .2); }
-  .historial { list-style: none; margin: 0; padding: 0; }
-  .historial li { display: grid; grid-template-columns: 54px 14px 1fr; gap: 10px; padding-bottom: 16px; position: relative; }
-  .historial li::after { content: ""; position: absolute; left: 70px; top: 16px; bottom: 0; width: 1px; background: var(--borde); }
-  .historial li:last-child::after { display: none; }
-  .historial__fecha { font: 500 11px var(--mono); color: var(--apagado); text-align: right; line-height: 1.4; }
-  .historial__punto { width: 9px; height: 9px; margin-top: 5px; border-radius: 50%; background: var(--borde-fuerte); justify-self: center; position: relative; z-index: 1; }
-  .historial__punto--naranja { background: var(--naranja); }
-  .historial__punto--verde { background: var(--exito); }
-  .historial__punto--rojo { background: var(--peligro); }
-  .historial__texto { font-size: 13px; color: var(--texto-2); line-height: 1.45; min-width: 0; }
-  .historial__texto b { color: var(--texto); font-weight: 600; }
-  .historial__item { font: 500 11px var(--mono); color: var(--tenue); display: block; margin-top: 2px; }
-  .historial__cambio { display: inline-flex; gap: 6px; align-items: center; flex-wrap: wrap; font: 500 11px var(--mono); margin-top: 4px; color: var(--apagado); }
-  .historial__cambio del { color: var(--tenue); }
-  .historial__cambio ins { text-decoration: none; color: var(--texto); }
-  .historial__nota { margin-top: 4px; padding-left: 8px; border-left: 2px solid var(--borde-fuerte); font-style: italic; }
-
   /* ---------- Responsive ---------- */
   @media (max-width: 1100px) {
     .grilla { grid-template-columns: 1fr; }
