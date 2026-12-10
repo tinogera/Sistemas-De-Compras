@@ -4,7 +4,9 @@ import { obtenerAprobacion } from "../api/aprobaciones.js";
 import { cancelarItem, cancelarSolicitud, editarItem, obtenerSolicitud } from "../api/solicitudes.js";
 import Adjuntos from "../components/Adjuntos.jsx";
 import EstadoPeticion from "../components/EstadoPeticion.jsx";
+import Historial from "../components/Historial.jsx";
 import PaginaEstado from "../components/PaginaEstado.jsx";
+import { ESTADOS, etiquetaEstado, obtenerEstado } from "../utils/estados.js";
 import './DetalleSolicitud.css'
 
 const INTERVALO_VIVO_MS = 15000
@@ -70,39 +72,12 @@ const IC = {
   candado: <><rect x="5" y="11" width="14" height="9" rx="2" /><path d="M8 11V8a4 4 0 0 1 8 0v3" /></>,
 }
 
-// clave -> [modificador CSS, etiqueta, ícono]
-const B = {
-  // EstadoItem
-  PENDIENTE: ['pendiente', 'Pendiente', 'circulo'],
-  EN_COTIZACION: ['gestion', 'En gestión', 'reloj'],
-  COMPRADO: ['comprado', 'Comprado', 'check'],
-  RECHAZADO: ['rechazado', 'Rechazado', 'cruz'],
-  CANCELADO: ['cancelado', 'Cancelado', 'barra'],
-  // EstadoSolicitud
-  EN_REVISION: ['revision', 'En revisión', 'reloj'],
-  LISTA: ['lista', 'Lista', 'checks'],
-  CERRADA: ['cerrada', 'Cerrada', 'candado'],
-  CANCELADA: ['cancelada', 'Cancelada', 'barra'],
-  // Cadena de aprobación
-  CADENA_EN_CURSO: ['curso', 'En curso', 'flecha'],
-  CADENA_APROBADA: ['aprobada', 'Aprobada', 'check'],
-  CADENA_RECHAZADA: ['rechazada', 'Rechazada', 'cruz'],
-  CADENA_CANCELADA: ['cancelada', 'Cancelada', 'barra'],
-  // Paso
-  P_ACTIVO: ['activo', 'Le toca', 'punto'],
-  P_ESPERA: ['espera', 'Aún no le toca', 'espera'],
-  P_APROBADO: ['aprobado', 'Aprobado', 'check'],
-  P_RECHAZADO: ['rechazado', 'Rechazado', 'cruz'],
-  P_OMITIDO: ['omitido', 'Omitido', 'saltar'],
-  P_CANCELADO: ['cancelado', 'Cancelado', 'barra'],
-}
-
 function Badge({ k }) {
-  const [clase, texto, icono] = B[k] ?? ['pendiente', String(k ?? '—'), 'circulo']
+  const { clase, etiqueta, icono } = obtenerEstado(k)
   return (
       <span className={`badge badge--${clase}`}>
       <svg viewBox="0 0 24 24" aria-hidden="true">{IC[icono]}</svg>
-        {texto}
+        {etiqueta}
     </span>
   )
 }
@@ -193,51 +168,13 @@ function normalizarCadena(d) {
   const raw = String(d.estado ?? d.estadoAprobacion ?? '').toUpperCase()
   const clave = raw.startsWith('CADENA_') ? raw : `CADENA_${raw}`
   let estado = clave
-  if (!B[clave]) {
+  if (!ESTADOS[clave]) {
     if (todos.some((p) => p.est === 'P_RECHAZADO')) estado = 'CADENA_RECHAZADA'
     else if (todos.length && todos.every((p) => ['P_APROBADO', 'P_OMITIDO'].includes(p.est))) estado = 'CADENA_APROBADA'
     else estado = 'CADENA_EN_CURSO'
   }
   const r = d.regla ?? d.reglaAplicada ?? d.reglaNombre ?? d.cadena?.regla ?? null
   return { estado, regla: r && typeof r === 'object' ? (r.descripcion ?? r.nombre ?? null) : r, pasos }
-}
-
-function colorEvento(e, tipo) {
-  if (e.color) return e.color
-  if (/RECHAZ|CANCEL|QUIT/.test(tipo)) return 'rojo'
-  if (/COMPR|CRE|LISTA|CERRAD/.test(tipo)) return 'verde'
-  if (/APROB|PRECIO|PASO/.test(tipo)) return 'naranja'
-  return ''
-}
-
-// El DTO actual (SolicitudDetalleResponse) no trae historial: si el backend lo suma como
-// `historial` o `eventos` se muestra; si no, queda solo el evento de creación.
-function normalizarHistorial(s) {
-  const crudo = Array.isArray(s.historial) ? s.historial : Array.isArray(s.eventos) ? s.eventos : null
-  const lista = (crudo ?? []).map((e, i) => {
-    const tipo = String(e.tipo ?? e.evento ?? '').toUpperCase()
-    const antes = e.valorAnterior ?? e.antes ?? null
-    const despues = e.valorNuevo ?? e.despues ?? null
-    const actor = e.usuarioNombre ?? e.actor ?? e.usuario?.nombre ?? (typeof e.usuario === 'string' ? e.usuario : null)
-    return {
-      clave: e.id ?? `h-${i}`,
-      fecha: parseFecha(e.fecha ?? e.fechaHora ?? e.creadoEn ?? e.creadaEn ?? e.ocurridoEn),
-      itemId: e.itemId ?? e.item?.id ?? null,
-      actor,
-      texto: e.descripcion ?? e.texto ?? e.detalle ?? e.mensaje ?? tipo,
-      color: colorEvento(e, tipo),
-      cambio: antes != null || despues != null ? [String(antes ?? '—'), String(despues ?? '—')] : null,
-      nota: e.motivo ?? e.nota ?? e.comentario ?? null,
-    }
-  })
-  const creada = parseFecha(s.creadaEn)
-  if (!crudo && creada) {
-    lista.push({
-      clave: 'creacion', fecha: creada, itemId: null, actor: s.solicitanteNombre, color: 'verde', cambio: null, nota: null,
-      texto: `creó la solicitud con ${s.items.length} ${s.items.length === 1 ? 'ítem' : 'ítems'}.`,
-    })
-  }
-  return lista.sort((a, b) => (b.fecha?.getTime() ?? 0) - (a.fecha?.getTime() ?? 0))
 }
 
 const firmaItem = (it) => [it.estado, it.precioTotal, it.monedaTotal, it.estadoAprobacion, it.version].join('|')
@@ -492,7 +429,7 @@ function ItemCard({ item, indice, solicitud, destacado, onEditar, onQuitar }) {
 }
 
 /* ============================================================
-   Sidebar: Resumen e Historial
+   Sidebar: Resumen
    ============================================================ */
 function Resumen({ items }) {
   const cuenta = (k) => items.filter((i) => i.estado === k).length
@@ -545,56 +482,6 @@ function Resumen({ items }) {
             </table>
             <p className="montos__nota">Sin ítems rechazados ni cancelados. ARS y USD no se suman.</p>
           </div>
-        </div>
-      </section>
-  )
-}
-
-function Historial({ solicitud, enVivo }) {
-  const [filtro, setFiltro] = useState('todo')
-  const eventos = normalizarHistorial(solicitud)
-  const items = solicitud.items
-  const filtros = [['todo', 'Todo'], ['sol', 'Solicitud'], ...items.map((it, i) => [String(it.id), `Ítem ${i + 1}`])]
-  const filtroVigente = filtros.some(([k]) => k === filtro) ? filtro : 'todo'
-  const lista = eventos.filter((e) => (
-      filtroVigente === 'todo' || (filtroVigente === 'sol' ? e.itemId == null : String(e.itemId) === filtroVigente)
-  ))
-
-  return (
-      <section className="card" aria-labelledby="ds-t-historial">
-        <div className="card__cab">
-          <h2 id="ds-t-historial">Historial</h2>
-          {enVivo && <span className="envivo" title="Se actualiza solo"><i aria-hidden="true" />EN VIVO</span>}
-        </div>
-        <div className="card__cuerpo">
-          <div className="hist-filtro" role="group" aria-label="Filtrar historial">
-            {filtros.map(([k, texto]) => (
-                <button key={k} type="button" aria-pressed={filtroVigente === k} onClick={() => setFiltro(k)}>{texto}</button>
-            ))}
-          </div>
-          {lista.length === 0 ? (
-              <p className="texto-vacio">Sin movimientos para este filtro.</p>
-          ) : (
-              <ol className="historial">
-                {lista.map((e) => {
-                  const n = e.itemId == null ? 0 : items.findIndex((it) => it.id === e.itemId) + 1
-                  return (
-                      <li key={e.clave}>
-                  <span className="historial__fecha">
-                    {e.fecha ? <>{diaMes(e.fecha)}<br />{hora(e.fecha)}</> : '—'}
-                  </span>
-                        <span className={`historial__punto${e.color ? ` historial__punto--${e.color}` : ''}`} />
-                        <div className="historial__texto">
-                          {e.actor && <b>{e.actor}</b>} {e.texto}
-                          {n > 0 && <span className="historial__item">ÍTEM {n} · {items[n - 1].detalle}</span>}
-                          {e.cambio && <div className="historial__cambio"><del>{e.cambio[0]}</del> → <ins>{e.cambio[1]}</ins></div>}
-                          {e.nota && <div className="historial__nota">“{e.nota}”</div>}
-                        </div>
-                      </li>
-                  )
-                })}
-              </ol>
-          )}
         </div>
       </section>
   )
@@ -970,10 +857,10 @@ export default function DetalleSolicitud() {
       avisar(
           'info',
           cambiados.length === 1 ? `El ítem ${n} cambió` : `${cambiados.length} ítems cambiaron`,
-          cambiados.length === 1 ? `${primero.detalle} ahora está ${(B[primero.estado]?.[1] ?? primero.estado).toLowerCase()}.` : 'Revisá el estado de cada uno.',
+          cambiados.length === 1 ? `${primero.detalle} ahora está ${etiquetaEstado(primero.estado).toLowerCase()}.` : 'Revisá el estado de cada uno.',
       )
     } else if (nueva.estado !== previa.estado) {
-      avisar('info', 'La solicitud cambió', `Ahora está ${(B[nueva.estado]?.[1] ?? nueva.estado).toLowerCase()}.`)
+      avisar('info', 'La solicitud cambió', `Ahora está ${etiquetaEstado(nueva.estado).toLowerCase()}.`)
     }
   }
 
@@ -1088,7 +975,13 @@ export default function DetalleSolicitud() {
           </div>
           <aside className="lateral">
             <Resumen items={solicitud.items} />
-            <Historial solicitud={solicitud} enVivo={enVivo} />
+            <Historial
+                entidad="SOLICITUD"
+                id={solicitud.id}
+                incluirItems={true}
+                items={solicitud.items}
+                activo={enVivo}
+            />
           </aside>
         </div>
 

@@ -10,6 +10,7 @@ import { obtenerSolicitud } from '../../api/solicitudes.js'
 import { useAuth } from '../../auth/useAuth.js'
 import Adjuntos from '../../components/Adjuntos.jsx'
 import EstadoPeticion from '../../components/EstadoPeticion.jsx'
+import Historial from '../../components/Historial.jsx'
 import PaginaEstado from '../../components/PaginaEstado.jsx'
 import './GestionItem.css'
 
@@ -1493,7 +1494,15 @@ function GestionItemContenido({ itemId }) {
 
         <div className="grilla">
           <div className="columna">{cardCotizaciones}{cardPedido}</div>
-          <aside className="lateral" aria-label="Precio, aprobación y compra">{cardDecision}</aside>
+          <aside className="lateral" aria-label="Precio, aprobación y compra">
+            {cardDecision}
+            <Historial
+                entidad="ITEM"
+                id={item.id}
+                incluirItems={false}
+                activo={item.estado === 'EN_COTIZACION'}
+            />
+          </aside>
         </div>
 
         {barraMovil}
