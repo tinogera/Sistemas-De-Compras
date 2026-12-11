@@ -1,5 +1,6 @@
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router'
-import { obtenerAprobacion } from './api/aprobaciones.js'
+import Aprobaciones from './pages/aprobador/Aprobaciones.jsx'
+import DetalleAprobacion from './pages/aprobador/DetalleAprobacion.jsx'
 import { obtenerOrden } from './api/ordenes.js'
 import { accesos } from './auth/accesos.js'
 import RutaProtegida from './auth/RutaProtegida.jsx'
@@ -33,8 +34,6 @@ const rutasAdmin = [
 
 const rutasPendientes = [
     [accesos.solicitudes],
-    [accesos.aprobaciones],
-    [accesos.aprobaciones, '/aprobaciones/items/:itemId', 'Detalle de aprobación', obtenerAprobacion],
     [accesos.bandeja],
     [accesos.ordenes],
     [accesos.ordenes, '/ordenes/:id', 'Detalle de la orden', obtenerOrden],
@@ -54,6 +53,8 @@ export default function App() {
                 <Route element={<RutaProtegida />}>
                     <Route element={usuario && <Layout key={usuario.id} />}>
                         <Route path="/inicio" element={<Inicio />} />
+                        <Route path={accesos.aprobaciones.ruta} element={<Aprobaciones />} />
+                        <Route path="/aprobaciones/items/:itemId" element={<DetalleAprobacion />} />
                         {rutasPendientes.map(([acceso, ruta = acceso.ruta, titulo = acceso.titulo, cargar]) => {
                             const enlaces = acceso === accesos.catalogo ? catalogo.filter((pagina) => pagina.ruta !== ruta) : []
                             const pantalla = cargar

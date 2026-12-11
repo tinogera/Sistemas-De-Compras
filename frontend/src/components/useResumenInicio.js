@@ -8,7 +8,7 @@ export function useResumenInicio(rol, enInicio) {
   const [aprobaciones, setAprobaciones] = useState({})
   const [compras, setCompras] = useState({})
   const [intento, setIntento] = useState(0)
-  const consultaAprobaciones = rol === 'SOLICITANTE' || rol === 'SUPERVISOR'
+  const consultaAprobaciones = rol !== 'ADMIN'
   const consultaCompras = rol === 'ENCARGADO' && enInicio
 
   useEffect(() => {
