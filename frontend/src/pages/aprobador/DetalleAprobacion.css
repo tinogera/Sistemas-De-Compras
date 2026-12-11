@@ -1,0 +1,81 @@
+/* Pantalla Detalle de aprobación (T25.1). */
+.ap-pagina.ap-pagina--detalle { max-width: 1280px; margin: 0 auto; padding: 28px 24px 96px; }
+.ap-migas { font-size: 13px; color: var(--apagado); display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.ap-migas a { color: var(--apagado); text-decoration: none; } .ap-migas a:hover { color: var(--texto); }
+.ap-cabecera { margin: 10px 0 24px; }
+.ap-cabecera__titulo { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+.ap-titulo.ap-titulo--detalle { font-size: 36px; line-height: 1.1; font-weight: 800; letter-spacing: -0.03em; }
+.ap-titulo.ap-titulo--detalle small { font-size: 22px; color: var(--apagado); font-weight: 600; }
+.ap-meta { margin: 14px 0 0; display: flex; flex-wrap: wrap; gap: 10px 28px; font-size: 14px; color: var(--texto-2); }
+.ap-meta dt { font: 600 10px var(--mono); letter-spacing: .06em; color: var(--apagado); text-transform: uppercase; margin-bottom: 2px; }
+.ap-meta dd { margin: 0; }
+.ap-vencida { font-size: 12px; color: var(--peligro); margin-left: 6px; }
+
+.ap-grilla { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 28px; align-items: start; }
+.ap-columna { display: grid; gap: 20px; min-width: 0; }
+.ap-lateral { display: grid; gap: 16px; position: sticky; top: 88px; }
+.ap-card { background: var(--superficie); border: 1px solid var(--borde); border-radius: var(--radio-card); }
+.ap-card__cab { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 18px; border-bottom: 1px solid var(--borde); flex-wrap: wrap; }
+.ap-card__cab h2 { font-size: 16px; font-weight: 800; }
+.ap-card__cuerpo { padding: 18px; }
+.ap-sub { font: 600 11px var(--mono); letter-spacing: .06em; color: var(--apagado); text-transform: uppercase; margin-bottom: 10px; }
+.ap-datos { display: grid; grid-template-columns: auto 1fr; gap: 8px 20px; font-size: 14px; margin: 0; }
+.ap-datos dt { color: var(--apagado); } .ap-datos dd { margin: 0; }
+.ap-dos { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+
+/* Tarjeta de decisión */
+.ap-decision { border-color: var(--naranja); box-shadow: 0 0 0 4px rgba(224,138,60,.08); }
+.ap-decision--hecha { border-color: color-mix(in srgb, var(--exito) 55%, transparent); box-shadow: none; }
+.ap-decision--rechazada { border-color: color-mix(in srgb, var(--peligro) 55%, transparent); box-shadow: none; }
+.ap-decision--neutra { border-color: var(--borde); box-shadow: none; }
+.ap-decision__eyebrow { font: 600 11px var(--mono); letter-spacing: .06em; color: var(--naranja); display: flex; align-items: center; gap: 6px; }
+.ap-decision--hecha .ap-decision__eyebrow { color: var(--exito); } .ap-decision--rechazada .ap-decision__eyebrow { color: var(--peligro); } .ap-decision--neutra .ap-decision__eyebrow { color: var(--apagado); }
+.ap-decision__titulo { font-size: 20px; font-weight: 800; letter-spacing: -0.01em; margin-top: 6px; }
+.ap-decision__texto { font-size: 14px; color: var(--texto-2); margin-top: 6px; }
+.ap-decision__botones { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 16px; }
+.ap-decision__nota { margin-top: 12px; font-size: 12px; color: var(--apagado); }
+
+/* Comparación de precio */
+.ap-precio-cmp { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; background: var(--borde); border: 1px solid var(--borde); border-radius: 6px; overflow: hidden; }
+.ap-precio-cmp > div { background: var(--fondo); padding: 12px 14px; }
+.ap-precio-cmp__lbl { font: 600 10px var(--mono); letter-spacing: .06em; color: var(--apagado); display: flex; align-items: center; gap: 6px; }
+.ap-precio-cmp__valor { margin-top: 4px; font: 600 20px var(--mono); white-space: nowrap; }
+.ap-precio-cmp__valor small { font-size: 12px; color: var(--apagado); font-weight: 500; margin-right: 4px; }
+.ap-precio-cmp__dif { grid-column: 1 / -1; font-size: 13px; color: var(--aviso); display: flex; align-items: center; gap: 6px; padding: 8px 14px !important; }
+.ap-precio-cmp__dif--baja { color: var(--exito); }
+.ap-precio-cmp.ap-is-cambio .ap-precio-cmp__total { animation: flash 2.4s ease-out; }
+@keyframes flash { 0%, 30% { background: rgba(224,138,60,.18); } 100% { background: var(--fondo); } }
+.ap-envivo { display: inline-flex; align-items: center; gap: 5px; font: 500 10px var(--mono); color: var(--apagado); }
+.ap-envivo i { width: 6px; height: 6px; border-radius: 50%; background: var(--exito); box-shadow: 0 0 0 3px rgba(127,207,151,.2); }
+
+.ap-cotizaciones { width: 100%; border-collapse: collapse; font-size: 13px; }
+.ap-cotizaciones th { text-align: left; font: 600 10px var(--mono); letter-spacing: .06em; color: var(--apagado); padding: 0 0 8px; }
+.ap-cotizaciones th.ap-der, .ap-cotizaciones td.ap-der { text-align: right; }
+.ap-cotizaciones td { padding: 9px 0; border-top: 1px solid var(--linea); }
+.ap-cotizaciones tr.ap-elegida td { color: var(--texto); }
+.ap-cotizaciones tr:not(.ap-elegida) td { color: var(--apagado); }
+.ap-elegida-tag { font: 600 10px var(--mono); color: var(--exito); margin-left: 6px; }
+
+.ap-estado.ap-estado--detalle { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 10px; padding: 80px 24px; }
+
+@media (max-width: 1100px) {
+  .ap-grilla { grid-template-columns: 1fr; }
+  .ap-lateral { position: static; order: -1; }
+}
+@media (max-width: 640px) {
+  .ap-pagina.ap-pagina--detalle { padding: 20px 16px 72px; }
+  .ap-titulo.ap-titulo--detalle { font-size: 28px; } .ap-titulo.ap-titulo--detalle small { font-size: 18px; }
+  .ap-dos { grid-template-columns: 1fr; }
+  .ap-paso { grid-template-columns: 30px minmax(0, 1fr); gap: 10px; }
+  .ap-paso__nodo { width: 30px; height: 30px; font-size: 12px; }
+  .ap-paso::before { left: 14px; top: 30px; }
+  .ap-aprobador { grid-template-columns: 1fr; }
+  .ap-aprobador__icono { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { [class*="ap-"], [class*="ap-"]::before, [class*="ap-"]::after { animation: none !important; transition: none !important; } }
+
+.ap-precio-cmp__total { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--naranja) 45%, transparent); }
+.ap-precio-cmp__total .ap-precio-cmp__valor { color: var(--texto); }
+.ap-precio-cmp__vacio { font-size: 14px; color: var(--apagado); margin-top: 6px; }
+.ap-btn--ancho.ap-btn { text-decoration: none; }
+.ap-adjunto__tipo--img { color: var(--info); }

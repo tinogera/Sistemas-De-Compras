@@ -1,11 +1,11 @@
 import { api } from './cliente.js'
 
-export function listarAprobaciones(params) {
-  return api('/aprobaciones', { params })
+export function listarAprobaciones(params, opciones) {
+  return api('/aprobaciones', { ...opciones, params })
 }
 
-export function obtenerAprobacion(itemId) {
-  return api(`/aprobaciones/items/${itemId}`)
+export function obtenerAprobacion(itemId, opciones) {
+  return api(`/aprobaciones/items/${itemId}`, opciones)
 }
 
 export function resumenAprobaciones() {

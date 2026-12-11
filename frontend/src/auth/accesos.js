@@ -22,16 +22,17 @@ export const titulosRol = {
 export function accesosDelRol(rol, esAprobador) {
   const pedidos = [accesos.solicitudes, accesos.nueva]
   const aprobaciones = { ...accesos.aprobaciones, contador: 'aprobaciones' }
-  const decide = rol === 'SUPERVISOR' || (rol === 'SOLICITANTE' && esAprobador)
+  const decide = rol === 'SUPERVISOR' || (rol !== 'ADMIN' && esAprobador)
 
   if (rol === 'ENCARGADO') {
     const compras = [accesos.bandeja, accesos.ordenes, accesos.catalogo, accesos.reportes]
-    return { menu: [...compras, ...pedidos], grupos: [['Compras', compras], ['Tus pedidos', pedidos]], principal: accesos.bandeja }
+    const propios = decide ? [aprobaciones, ...pedidos] : pedidos
+    return { menu: [...compras, ...propios], grupos: [['Compras', compras], ['Tus pedidos', propios]], principal: accesos.bandeja }
   }
   if (rol === 'ADMIN') {
     const admin = [accesos.usuarios, accesos.sectores, accesos.reglas, accesos.reportes]
     return {
-      menu: admin, grupos: [['Administración', [...admin, accesos.aprobaciones]]], principal: accesos.usuarios,
+      menu: [...admin, accesos.aprobaciones], grupos: [['Administración', [...admin, accesos.aprobaciones]]], principal: accesos.usuarios,
     }
   }
 
