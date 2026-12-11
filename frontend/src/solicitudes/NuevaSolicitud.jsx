@@ -569,8 +569,9 @@ function Formulario({ onCrearOtra }) {
         tipo: it.tipo,
         detalle: it.detalle.trim(),
         cantidad: parseNum(it.cantidad),
-        categoriaId: it.categoria.id ?? null,
-        categoriaNombre: it.categoria.nombre,
+        ...(it.categoria.nueva
+        ? { categoriaNueva: it.categoria.nombre }
+        : { categoriaId: it.categoria.id }),
         precioEstimado: parseNum(it.precio),
         monedaEstimada: it.moneda,
       })),
