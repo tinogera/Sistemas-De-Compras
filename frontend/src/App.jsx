@@ -16,6 +16,7 @@ import Sectores from './pages/admin/Sectores.jsx'
 import Usuarios from './pages/admin/Usuarios.jsx'
 import DetalleSolicitud from './solicitudes/DetalleSolicitud.jsx'
 import NuevaSolicitud from './solicitudes/NuevaSolicitud.jsx'
+import Reglas from './pages/admin/Reglas.jsx'
 
 function SinPermiso() {
     const { state } = useLocation()
@@ -30,6 +31,7 @@ const catalogo = [
 const rutasAdmin = [
     [accesos.usuarios, <Usuarios />],
     [accesos.sectores, <Sectores />],
+    [accesos.reglas, <Reglas />],
 ]
 
 const rutasPendientes = [
@@ -39,7 +41,6 @@ const rutasPendientes = [
     [accesos.ordenes, '/ordenes/:id', 'Detalle de la orden', obtenerOrden],
     [accesos.catalogo, '/catalogo/proveedores', 'Proveedores'],
     [accesos.catalogo, '/catalogo/categorias', 'Categorías'],
-    [accesos.reglas],
 ]
 
 export default function App() {
