@@ -1,5 +1,6 @@
 package com.Sistem.Solicitude_Compra.auth.servicio;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
@@ -13,7 +14,9 @@ import com.Sistem.Solicitude_Compra.auth.dominio.Usuario;
 import com.Sistem.Solicitude_Compra.auth.repositorio.SectorRepository;
 import com.Sistem.Solicitude_Compra.auth.repositorio.UsuarioRepository;
 import java.util.List;
+import org.mockito.ArgumentCaptor;
 import org.junit.jupiter.api.Test;
+import org.springframework.mock.env.MockEnvironment;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
 class DatosDePruebaTest {
@@ -29,17 +32,34 @@ class DatosDePruebaTest {
         when(sectores.save(any(Sector.class))).thenAnswer(i -> i.getArgument(0));
         when(encoder.encode("clave1234")).thenReturn("hash");
 
-        new DatosDePrueba(usuarios, sectores, encoder, "clave1234").run();
+        new DatosDePrueba(usuarios, sectores, encoder, "clave1234", new MockEnvironment()).run();
 
         verify(sectores, times(5)).save(any(Sector.class));
         verify(usuarios, times(5)).save(any(Usuario.class));
     }
 
     @Test
+    void losMailsSalenDeLaConfiguracionYSiFaltanQuedanLosDeTest() throws Exception {
+        when(usuarios.count()).thenReturn(0L);
+        when(sectores.findAll()).thenReturn(List.of());
+        when(sectores.save(any(Sector.class))).thenAnswer(i -> i.getArgument(0));
+        MockEnvironment entorno = new MockEnvironment()
+                .withProperty("app.datos-prueba-emails.solicitante", "ana@ejemplo.com")
+                .withProperty("app.datos-prueba-emails.admin", "beto@ejemplo.com");
+
+        new DatosDePrueba(usuarios, sectores, encoder, "clave1234", entorno).run();
+
+        ArgumentCaptor<Usuario> creados = ArgumentCaptor.forClass(Usuario.class);
+        verify(usuarios, times(5)).save(creados.capture());
+        assertThat(creados.getAllValues()).extracting(Usuario::getEmail).containsExactly(
+                "ana@ejemplo.com", "encargado@test.com", "beto@ejemplo.com", "supervisor@test.com", "gg@test.com");
+    }
+
+    @Test
     void siYaHayUsuariosNoHaceNada() throws Exception {
         when(usuarios.count()).thenReturn(3L);
 
-        new DatosDePrueba(usuarios, sectores, encoder, "clave1234").run();
+        new DatosDePrueba(usuarios, sectores, encoder, "clave1234", new MockEnvironment()).run();
 
         verify(usuarios, never()).save(any());
         verify(sectores, never()).save(any());
@@ -49,6 +69,6 @@ class DatosDePruebaTest {
     void sinClaveConfiguradaFallaAlArrancar() {
         when(usuarios.count()).thenReturn(0L);
 
-        assertThrows(IllegalStateException.class, () -> new DatosDePrueba(usuarios, sectores, encoder, "").run());
+        assertThrows(IllegalStateException.class, () -> new DatosDePrueba(usuarios, sectores, encoder, "", new MockEnvironment()).run());
     }
 }

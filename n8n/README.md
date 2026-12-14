@@ -21,6 +21,17 @@ Los workflows de esta carpeta mandan los mails del sistema. n8n los recibe del b
    - **Header Auth**: nombre `X-API-Key`, valor el mismo `N8N_API_KEY` del `.env`. Se usa en los dos nodos HTTP Request de `recordatorios-diarios`.
 5. Activar los 4 workflows (switch **Active**). Con el workflow inactivo, `/webhook/...` no responde.
 
+## Mandar los mails de verdad (Gmail)
+
+Por defecto los mails quedan en Mailpit. Para que lleguen a casillas reales:
+
+1. Poner los mails reales de los usuarios de prueba en `back/.env` (`EMAIL_SOLICITANTE`, `EMAIL_ENCARGADO`, `EMAIL_SUPERVISOR`, `EMAIL_ADMIN`, `EMAIL_GG`). Se aplican al crear los usuarios, o sea, con la base vacía. Si ya existen, cambiarles el mail desde Admin → Usuarios. No ponerlos en el código: el repo es público.
+2. En la cuenta de Gmail que va a mandar los mails: activar la **verificación en dos pasos** y crear una **contraseña de aplicación** (Cuenta de Google → Seguridad → Contraseñas de aplicaciones). Conviene una cuenta @gmail.com: en las cuentas institucionales suele estar bloqueado.
+3. En n8n, abrir la credencial SMTP que usan los nodos Send Email y cambiarla por: host `smtp.gmail.com`, puerto `465`, SSL/TLS **prendido**, usuario la dirección de Gmail, contraseña la de aplicación (16 letras, sin espacios). Guardar con **Test** para verificar que conecta.
+4. Gmail manda todo como esa cuenta, aunque el nodo diga `compras@sistema.local` en el remitente. Los mails pueden caer en Spam las primeras veces.
+
+Para volver a Mailpit: host `mailpit`, puerto `1025`, sin usuario ni contraseña, SSL/TLS apagado.
+
 ## Cosas a tener en cuenta
 
 - El backend corre fuera de Docker, así que n8n lo llama como `http://host.docker.internal:8080` (ya configurado en los nodos).

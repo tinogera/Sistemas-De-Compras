@@ -108,6 +108,8 @@ Con `DATOS_PRUEBA=true` y la base vacía, el backend crea estos usuarios. La con
 | `admin@test.com` | Administrador |
 | `gg@test.com` | Solicitante (Gerencia General) |
 
+Estos mails se pueden reemplazar por direcciones reales con `EMAIL_SOLICITANTE`, `EMAIL_ENCARGADO`, `EMAIL_SUPERVISOR`, `EMAIL_ADMIN` y `EMAIL_GG` en `back/.env` (para la demo, las mismas con el prefijo `DEMO_`). Así los avisos llegan a esas casillas: ver [n8n/README.md](n8n/README.md#mandar-los-mails-de-verdad-gmail).
+
 ## Tests
 
 ```bash
