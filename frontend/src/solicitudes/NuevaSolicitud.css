@@ -90,7 +90,7 @@
 /* =========================================================
    Pantalla: Nueva solicitud
    ========================================================= */
-.nueva-solicitud .pagina { max-width: 1280px; margin: 0 auto; padding: 28px 24px 120px; }
+.nueva-solicitud .pagina { width: min(100%, 1280px); margin: 0 auto; padding: 32px 24px 120px; }
 .nueva-solicitud .migas { font-size: 13px; color: var(--apagado); display: flex; gap: 8px; align-items: center; }
 .nueva-solicitud .migas a { color: var(--apagado); text-decoration: none; } .nueva-solicitud .migas a:hover { color: var(--texto); }
 .nueva-solicitud .encabezado { margin: 10px 0 28px; display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; }

@@ -7,6 +7,8 @@
   color-scheme: dark;
 }
 *, *::before, *::after { box-sizing: border-box; }
+/* Reserva siempre el lugar de la barra de desplazamiento: si no, las pantallas largas corren todo 8 px */
+html { scrollbar-gutter: stable; }
 body { margin: 0; min-width: 280px; }
 h1, h2, p { margin: 0; }
 h1 { font-size: clamp(2rem, 1.5rem + 1.5vw, 2.5rem); line-height: 1.12; letter-spacing: -.03em; }
@@ -28,5 +30,7 @@ button:disabled { cursor: default; opacity: .7; }
 .secundaria:hover { background: var(--superficie-2); }
 .primaria { background: var(--naranja); color: var(--fondo); border-color: var(--naranja); }
 .primaria:hover { background: color-mix(in srgb, var(--naranja) 85%, var(--texto)); }
-.contenido-pagina { width: min(100%, 1280px); margin: 0 auto; padding: 48px 24px; }
+/* Mismo ancho y misma posición en todas las pantallas: width (no max-width) porque #root es flex
+   y con max-width el contenedor se achica al ancho de su contenido y el título se corre. */
+.contenido-pagina { width: min(100%, 1280px); margin: 0 auto; padding: 32px 24px 48px; }
 .error-peticion { display: flex; align-items: center; flex-wrap: wrap; gap: 16px; margin: 16px 0; color: var(--peligro); }
