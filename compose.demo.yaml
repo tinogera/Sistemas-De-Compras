@@ -1,0 +1,86 @@
+# Demo con un solo comando (T22.3):
+#   docker compose -f compose.demo.yaml up --build
+# App: http://localhost:5173 · Swagger: http://localhost:8080/swagger-ui.html
+# n8n: http://localhost:5678 · Mailpit: http://localhost:8025
+#
+# Los valores por defecto son SOLO para la demo local. Para cambiarlos, definí las variables
+# en un archivo .env junto a este compose (por ejemplo DEMO_PASSWORD=otra-clave).
+name: compras-demo
+
+services:
+  postgres:
+    image: postgres:17.6
+    # El usuario NO puede llamarse como un schema de la app (auth, compras, ordenes...):
+    # Postgres busca primero en el schema "$user" y las tablas quedarían en el lugar equivocado.
+    environment:
+      POSTGRES_DB: sistema_compras
+      POSTGRES_USER: sistema_compras
+      POSTGRES_PASSWORD: ${DEMO_DB_PASSWORD:-compras-demo}
+    volumes:
+      - postgres_demo:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U sistema_compras -d sistema_compras"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  backend:
+    build: ./back
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      SPRING_PROFILES_ACTIVE: dev
+      DB_HOST: postgres
+      DB_PORT: 5432
+      POSTGRES_DB: sistema_compras
+      POSTGRES_USER: sistema_compras
+      POSTGRES_PASSWORD: ${DEMO_DB_PASSWORD:-compras-demo}
+      JWT_SECRET: ${DEMO_JWT_SECRET:-secreto-solo-para-la-demo-local-cambiar-en-cualquier-otro-uso}
+      DATOS_PRUEBA: "true"
+      DATOS_PRUEBA_PASSWORD: ${DEMO_PASSWORD:-demo12345}
+      N8N_WEBHOOK_URL: http://n8n:5678/webhook
+      N8N_API_KEY: ${DEMO_N8N_API_KEY:-clave-demo-n8n}
+      N8N_WEBHOOK_SECRET: ${DEMO_N8N_WEBHOOK_SECRET:-}
+    volumes:
+      - adjuntos_demo:/app/adjuntos
+    # Publicado en el host porque los workflows de n8n llaman a host.docker.internal:8080
+    ports:
+      - "127.0.0.1:8080:8080"
+    restart: unless-stopped
+
+  frontend:
+    build: ./frontend
+    depends_on:
+      - backend
+    # 5173 para que coincida con los links de los mails de n8n
+    ports:
+      - "127.0.0.1:${DEMO_PORT_APP:-5173}:80"
+    restart: unless-stopped
+
+  mailpit:
+    image: axllent/mailpit
+    ports:
+      - "127.0.0.1:${DEMO_PORT_MAILPIT:-8025}:8025"
+    restart: unless-stopped
+
+  n8n:
+    image: n8nio/n8n
+    depends_on:
+      - mailpit
+    environment:
+      GENERIC_TIMEZONE: America/Argentina/Buenos_Aires
+      TZ: America/Argentina/Buenos_Aires
+      N8N_ENFORCE_SETTINGS_FILE_PERMISSIONS: "true"
+    ports:
+      - "127.0.0.1:${DEMO_PORT_N8N:-5678}:5678"
+    volumes:
+      - n8n_demo_data:/home/node/.n8n
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    restart: unless-stopped
+
+volumes:
+  postgres_demo:
+  adjuntos_demo:
+  n8n_demo_data:
