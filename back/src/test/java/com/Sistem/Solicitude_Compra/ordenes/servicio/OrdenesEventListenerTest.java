@@ -55,7 +55,7 @@ class OrdenesEventListenerTest {
     private CompraRegistrada compra() {
         return new CompraRegistrada(UUID.randomUUID(), Instant.now(), ITEM, 10L, 2L, 5L, TipoItem.PRODUCTO,
                 "Resma A4", new BigDecimal("3"), 8L, "Papelera Central SA", 9L, Moneda.ARS,
-                new BigDecimal("1200.00"), 1L);
+                new BigDecimal("1200.00"), 1L, 7L);
     }
 
     @Test

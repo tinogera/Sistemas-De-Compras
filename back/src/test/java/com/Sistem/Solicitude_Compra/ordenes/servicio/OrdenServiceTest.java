@@ -1,16 +1,20 @@
 package com.Sistem.Solicitude_Compra.ordenes.servicio;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import java.math.BigDecimal;
+import java.util.List;
 import java.util.Optional;
 
 import org.junit.jupiter.api.Test;
@@ -22,6 +26,7 @@ import com.Sistem.Solicitude_Compra.auth.UsuarioResumen;
 import com.Sistem.Solicitude_Compra.compartido.tipos.Rol;
 import com.Sistem.Solicitude_Compra.ordenes.dominio.EstadoOrden;
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
@@ -33,6 +38,7 @@ import com.Sistem.Solicitude_Compra.compartido.tipos.Moneda;
 import com.Sistem.Solicitude_Compra.compartido.tipos.TipoItem;
 import com.Sistem.Solicitude_Compra.ordenes.dominio.OrdenPedido;
 import com.Sistem.Solicitude_Compra.ordenes.repositorio.OrdenPedidoRepository;
+import com.Sistem.Solicitude_Compra.ordenes.web.OrdenResponse;
 
 class OrdenServiceTest {
 
@@ -122,6 +128,44 @@ class OrdenServiceTest {
                 .thenReturn(new UsuarioResumen(5L, "Laura", "laura@test.com", Rol.ENCARGADO, 1L, true));
 
         assertEquals("Laura", service.obtener(1L).enviadaPorNombre());
+    }
+
+    @Test
+    void laListaTraeSolicitanteSectorYQuienLaEnvioBuscandoCadaUnoUnaSolaVez() {
+        OrdenPedido una = orden();
+        una.asignarSolicitante(7L, 3L);
+        ReflectionTestUtils.setField(una, "enviadaPor", 5L);
+        OrdenPedido otra = new OrdenPedido(2L, 11L, 21L, 30L, "Papelera SA", 9L, TipoItem.PRODUCTO,
+                "Resmas", new BigDecimal("2"), Moneda.ARS, new BigDecimal("500.00"));
+        otra.asignarSolicitante(7L, 3L);
+        when(ordenes.findAll(any(Pageable.class))).thenReturn(new PageImpl<>(List.of(una, otra)));
+        when(authApi.obtenerUsuario(7L))
+                .thenReturn(new UsuarioResumen(7L, "Ana", "ana@test.com", Rol.SOLICITANTE, 3L, true));
+        when(authApi.obtenerUsuario(5L))
+                .thenReturn(new UsuarioResumen(5L, "Laura", "laura@test.com", Rol.ENCARGADO, 1L, true));
+        when(authApi.nombreSector(3L)).thenReturn("Recursos Humanos");
+
+        List<OrdenResponse> lista = service.listarConNombres(null, PageRequest.of(0, 20)).getContent();
+
+        assertEquals("Ana", lista.get(0).solicitanteNombre());
+        assertEquals("Recursos Humanos", lista.get(0).solicitanteSector());
+        assertEquals("Laura", lista.get(0).enviadaPorNombre());
+        assertFalse(lista.get(0).conCotizacion());
+        assertNull(lista.get(1).enviadaPorNombre());
+        assertTrue(lista.get(1).conCotizacion());
+        verify(authApi, times(1)).obtenerUsuario(7L);
+        verify(authApi, times(1)).nombreSector(3L);
+    }
+
+    @Test
+    void unaOrdenViejaSinSolicitanteNoRompeLaLista() {
+        when(ordenes.findAll(any(Pageable.class))).thenReturn(new PageImpl<>(List.of(orden())));
+
+        OrdenResponse r = service.listarConNombres(null, PageRequest.of(0, 20)).getContent().get(0);
+
+        assertNull(r.solicitanteNombre());
+        assertNull(r.solicitanteSector());
+        verify(authApi, never()).nombreSector(any());
     }
 
     private static OrdenPedido orden() {

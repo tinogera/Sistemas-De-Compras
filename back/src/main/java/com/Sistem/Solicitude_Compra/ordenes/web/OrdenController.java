@@ -36,7 +36,7 @@ public class OrdenController {
 
     @GetMapping
     public Pagina<OrdenResponse> listar(@RequestParam(required = false) EstadoOrden estado, Pageable pageable) {
-        return Pagina.de(service.listar(estado, pageable).map(OrdenResponse::de));
+        return Pagina.de(service.listarConNombres(estado, pageable));
     }
 
     @GetMapping("/{id}")
@@ -56,6 +56,6 @@ public class OrdenController {
 
     @PostMapping("/{id}/marcar-enviada")
     public OrdenResponse marcarEnviada(@PathVariable Long id) {
-        return OrdenResponse.de(service.marcarEnviada(id, usuarioActual.id()));
+        return service.marcarEnviadaConNombres(id, usuarioActual.id());
     }
 }

@@ -29,11 +29,13 @@ public class GeneradorDeOrdenes {
         if (ordenes.existsByItemId(compra.itemId())) {
             return;
         }
-        OrdenPedido orden = ordenes.save(new OrdenPedido(
+        OrdenPedido nueva = new OrdenPedido(
                 ordenes.siguienteNumero(), compra.itemId(), compra.solicitudId(),
                 compra.proveedorId(), compra.proveedorRazonSocial(), compra.cotizacionId(),
                 compra.tipo(), compra.detalle(), compra.cantidad(), compra.moneda(),
-                compra.precioTotal()));
+                compra.precioTotal());
+        nueva.asignarSolicitante(compra.solicitanteId(), compra.sectorId());
+        OrdenPedido orden = ordenes.save(nueva);
         eventos.publishEvent(new OrdenGenerada(UUID.randomUUID(), Instant.now(),
                 orden.getId(), orden.getNumero(), compra.itemId(), compra.solicitudId(),
                 compra.sectorId(), compra.categoriaId(), compra.proveedorId(),

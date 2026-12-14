@@ -48,11 +48,12 @@ class OrdenControllerPermisosTest {
     @Test
     void elEncargadoPuedeMarcarUnaOrdenComoEnviada() throws Exception {
         when(usuarioActual.id()).thenReturn(5L);
-        when(service.marcarEnviada(any(), any())).thenReturn(orden());
+        when(service.marcarEnviadaConNombres(any(), any())).thenReturn(OrdenResponse.de(orden(), "Laura", "Ana", "Compras"));
 
         mockMvc.perform(post("/api/v1/ordenes/1/marcar-enviada")
                         .with(jwt().authorities(new SimpleGrantedAuthority("ROLE_ENCARGADO"))))
-                .andExpect(status().isOk());
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.enviadaPorNombre").value("Laura"));
     }
 
     @Test
@@ -71,12 +72,16 @@ class OrdenControllerPermisosTest {
 
     @Test
     void elEncargadoPuedeListarLasOrdenes() throws Exception {
-        when(service.listar(any(), any())).thenReturn(new PageImpl<>(List.of(orden())));
+        when(service.listarConNombres(any(), any()))
+                .thenReturn(new PageImpl<>(List.of(OrdenResponse.de(orden(), null, "Ana", "Recursos Humanos"))));
 
         mockMvc.perform(get("/api/v1/ordenes?estado=GENERADA")
                         .with(jwt().authorities(new SimpleGrantedAuthority("ROLE_ENCARGADO"))))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.contenido.length()").value(1))
+                .andExpect(jsonPath("$.contenido[0].solicitanteNombre").value("Ana"))
+                .andExpect(jsonPath("$.contenido[0].solicitanteSector").value("Recursos Humanos"))
+                .andExpect(jsonPath("$.contenido[0].conCotizacion").value(false))
                 .andExpect(jsonPath("$.totalElementos").value(1));
     }
 

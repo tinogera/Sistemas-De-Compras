@@ -65,3 +65,21 @@ describe('calcularResumen', () => {
     })
   })
 })
+
+describe('normalizarOrden: datos de quién pidió y quién envió', () => {
+  it('toma solicitante, sector, quién la envió y si tuvo cotización del backend', () => {
+    const o = orden({
+      solicitanteNombre: 'Ana', solicitanteSector: 'Recursos Humanos',
+      enviadaPorNombre: 'Laura', enviadaEn: '2026-12-02T10:00:00Z', conCotizacion: true,
+    })
+    expect([o.solicitanteNombre, o.solicitanteSector, o.enviadaPorNombre, o.conCotizacion])
+      .toEqual(['Ana', 'Recursos Humanos', 'Laura', true])
+  })
+
+  it('una orden vieja sin solicitante muestra textos genéricos en vez de huecos', () => {
+    const o = orden({ solicitanteNombre: null, solicitanteSector: null })
+    expect(o.solicitanteNombre).toBe('El solicitante')
+    expect(o.solicitanteSector).toBe('—')
+    expect(o.conCotizacion).toBe(false)
+  })
+})
