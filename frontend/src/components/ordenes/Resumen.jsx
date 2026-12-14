@@ -3,7 +3,7 @@ import { NF, cx } from '../../utils/formato';
 export default function Resumen({ resumen, onIr }) {
   const { sinEnviar, demoradas, enviadas7d, ordenesDelMes, mesARS, mesUSD } = resumen;
   return (
-    <div className="resumen" aria-label="Resumen de órdenes">
+    <div className="resumen-datos" aria-label="Resumen de órdenes">
       <button
         type="button"
         className={cx('dato', demoradas > 0 && 'dato--aviso')}

@@ -3,7 +3,7 @@
    Reutiliza los tokens y componentes de ordenes.css; acá solo lo propio de Bandeja.
    Las columnas usan data-c="b-…" para no chocar con las reglas de celular de Órdenes.
    ========================================================= */
-.bandeja .resumen { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.bandeja .resumen-datos { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .bandeja .dato:disabled { cursor: default; }
 .bandeja .dato:disabled:hover { border-color: var(--borde); }
 .dato--alerta .dato__num { color: var(--peligro); }
@@ -14,8 +14,8 @@
   .bandeja .tabla th[data-c="b-est"], .bandeja .tabla td[data-c="b-est"] { display: none; }
 }
 @media (max-width: 860px) {
-  .bandeja .resumen { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .bandeja .resumen .dato:last-child { grid-column: auto; }
+  .bandeja .resumen-datos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .bandeja .resumen-datos .dato:last-child { grid-column: auto; }
 
   .bandeja .tabla td[data-c="b-item"] { grid-column: 1 / -1; max-width: none; }
   .bandeja .tabla td[data-c="b-urg"] { grid-column: 1; }
