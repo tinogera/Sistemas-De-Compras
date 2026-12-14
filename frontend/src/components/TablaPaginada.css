@@ -1,0 +1,77 @@
+/* Tabla paginada con vista de tarjetas en celular (mock AprobacionesMock.html). */
+/* Panel, tabla, paginación (patrón de MisSolicitudesMock) */
+.ap-panel { background: var(--superficie); border: 1px solid var(--borde); border-radius: var(--radio-card); overflow: hidden; }
+.ap-panel__cab { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; padding: 12px 16px; border-bottom: 1px solid var(--borde); font-size: 13px; color: var(--apagado); }
+.ap-panel__cab b { color: var(--texto-2); font-weight: 600; }
+.ap-orden { display: inline-flex; align-items: center; gap: 6px; font: 500 12px var(--mono); }
+.ap-orden svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2; }
+.ap-tabla { width: 100%; border-collapse: collapse; font-size: 14px; }
+.ap-tabla th { text-align: left; padding: 12px 16px; background: var(--superficie-2); border-bottom: 1px solid var(--borde); font: 600 11px var(--mono); letter-spacing: .06em; color: var(--apagado); text-transform: uppercase; white-space: nowrap; }
+.ap-tabla th.ap-der, .ap-tabla td.ap-der { text-align: right; }
+.ap-tabla td { padding: 14px 16px; border-bottom: 1px solid var(--linea); vertical-align: middle; }
+.ap-tabla tbody tr { cursor: pointer; }
+.ap-tabla tbody tr:hover td { background: rgba(251,250,248,.03); }
+.ap-tabla tbody tr:focus-visible { outline: 2px solid var(--foco); outline-offset: -2px; }
+.ap-tabla tr:last-child td { border-bottom: 0; }
+.ap-tabla tr.ap-is-nueva td { background: rgba(224,138,60,.06); }
+.ap-tabla tr.ap-is-nueva td:first-child { box-shadow: inset 3px 0 0 var(--naranja); }
+.ap-celda-item strong { display: block; font-weight: 600; max-width: 280px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ap-celda-item span, .ap-celda-sol span { font-size: 13px; color: var(--apagado); }
+.ap-celda-sol strong { display: block; font-weight: 500; }
+.ap-celda-sol a { font: 500 12px var(--mono); color: var(--apagado); text-decoration: none; }
+.ap-celda-sol a:hover { color: var(--texto); }
+.ap-precios { display: grid; grid-template-columns: auto auto; gap: 2px 10px; justify-content: end; }
+.ap-precios__lbl { font: 500 10px var(--mono); letter-spacing: .04em; color: var(--tenue); text-align: right; align-self: center; }
+.ap-precio { font: 500 13px var(--mono); white-space: nowrap; text-align: right; }
+.ap-precio__mon { color: var(--apagado); margin-right: 4px; }
+.ap-precio--sube { color: var(--aviso); }
+.ap-precio--vacio { color: var(--tenue); }
+.ap-regla { font-size: 13px; color: var(--texto-2); }
+.ap-activo strong { display: flex; align-items: center; gap: 6px; font-weight: 600; font-size: 14px; }
+.ap-activo > span { font-size: 12px; color: var(--apagado); }
+.ap-activo > span.ap-espera-larga { color: var(--aviso); }
+.ap-decision-fila { display: grid; gap: 3px; }
+.ap-decision-fila time { font: 500 12px var(--mono); color: var(--apagado); }
+.ap-celda-accion { width: 1%; white-space: nowrap; text-align: right; }
+
+.ap-paginacion { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 12px 16px; border-top: 1px solid var(--borde); font-size: 13px; color: var(--apagado); }
+.ap-paginas { display: flex; gap: 4px; align-items: center; }
+.ap-paginas button { min-width: 36px; height: 36px; padding: 0 8px; border-radius: var(--radio); border: 1px solid transparent; background: transparent; color: var(--texto-2); font: 500 13px var(--mono); cursor: pointer; }
+.ap-paginas button:hover:not([disabled]) { background: var(--superficie-2); }
+.ap-paginas button[aria-current="page"] { border-color: var(--borde-fuerte); color: var(--texto); background: var(--fondo); }
+.ap-paginas button[disabled] { opacity: .35; cursor: not-allowed; }
+
+.ap-esq { display: block; height: 12px; border-radius: 3px; background: linear-gradient(90deg, var(--superficie-2) 0%, #36332d 50%, var(--superficie-2) 100%); background-size: 200% 100%; animation: brillo 1.4s ease-in-out infinite; }
+@keyframes brillo { from { background-position: 100% 0; } to { background-position: -100% 0; } }
+.ap-estado { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 10px; padding: 64px 24px; }
+.ap-estado__icono { width: 56px; height: 56px; border-radius: 50%; display: grid; place-items: center; margin-bottom: 6px; background: var(--superficie-2); border: 1px solid var(--borde); color: var(--texto-2); }
+.ap-estado__icono svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.ap-estado__icono--exito { color: var(--exito); border-color: color-mix(in srgb, var(--exito) 40%, transparent); }
+.ap-estado__icono--error { color: var(--peligro); border-color: color-mix(in srgb, var(--peligro) 40%, transparent); }
+.ap-estado h3 { font-size: 18px; font-weight: 700; }
+.ap-estado p { color: var(--texto-2); font-size: 14px; max-width: 420px; }
+.ap-estado .ap-acciones { display: flex; gap: 10px; margin-top: 8px; }
+.ap-codigo { font: 500 11px var(--mono); color: var(--tenue); }
+
+
+
+@media (max-width: 860px) {
+  .ap-tabla thead { display: none; }
+  .ap-tabla, .ap-tabla tbody { display: block; }
+  .ap-tabla tbody tr { display: grid; grid-template-columns: 1fr auto; gap: 8px 12px; padding: 14px 16px; border-bottom: 1px solid var(--linea); }
+  .ap-tabla tbody tr:last-child { border-bottom: 0; }
+  .ap-tabla td { display: block; padding: 0; border: 0; }
+  .ap-tabla td[data-c="item"] { grid-column: 1; }
+  .ap-tabla td[data-c="urg"] { grid-column: 2; grid-row: 1; justify-self: end; }
+  .ap-tabla td[data-c="sol"] { grid-column: 1 / -1; }
+  .ap-tabla td[data-c="precio"] { grid-column: 2; grid-row: 3; text-align: right; }
+  .ap-tabla td[data-c="activo"], .ap-tabla td[data-c="decision"], .ap-tabla td[data-c="estado"] { grid-column: 1; grid-row: 3; }
+  .ap-tabla td[data-c="regla"] { display: none; }
+  .ap-tabla td.ap-celda-accion { grid-column: 1 / -1; text-align: left; width: auto; }
+  .ap-tabla td.ap-celda-accion .ap-btn { width: 100%; }
+  .ap-celda-item strong { max-width: none; white-space: normal; }
+  .ap-tabla tr.ap-is-nueva td:first-child { box-shadow: none; }
+  .ap-tabla tr.ap-is-nueva { box-shadow: inset 3px 0 0 var(--naranja); }
+  .ap-paginacion { justify-content: center; }
+}
+

@@ -1,0 +1,16 @@
+/* Pantalla Aprobaciones (T25.1). */
+.ap-pagina { max-width: 1280px; margin: 0 auto; padding: 32px 24px 96px; }
+.ap-encabezado { margin-bottom: 24px; }
+.ap-titulo { font-size: 40px; line-height: 1.05; font-weight: 800; letter-spacing: -0.03em; }
+.ap-bajada { margin-top: 8px; color: var(--texto-2); }
+.ap-pestanias { display: flex; gap: 4px; border-bottom: 1px solid var(--borde); margin-bottom: 16px; overflow-x: auto; scrollbar-width: none; }
+.ap-pestanias button { position: relative; flex: none; height: 44px; padding: 0 14px; border: 0; background: transparent; color: var(--texto-2); font: 500 14px var(--sans); cursor: pointer; display: inline-flex; align-items: center; gap: 8px; }
+.ap-pestanias button:hover { color: var(--texto); }
+.ap-pestanias button[aria-selected="true"] { color: var(--texto); font-weight: 600; }
+.ap-pestanias button[aria-selected="true"]::after { content: ""; position: absolute; left: 14px; right: 14px; bottom: -1px; height: 2px; background: var(--naranja); }
+.ap-pestanias__admin { font: 600 9px var(--mono); letter-spacing: .06em; color: var(--tenue); border: 1px solid var(--borde); border-radius: 3px; padding: 1px 4px; }
+.ap-pestania-desc { font-size: 13px; color: var(--apagado); margin: -4px 0 16px; }
+@media (max-width: 860px) {
+  .ap-pagina { padding: 20px 16px 72px; }
+  .ap-titulo { font-size: 30px; }
+}

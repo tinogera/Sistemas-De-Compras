@@ -1,7 +1,7 @@
 import { api } from './cliente.js'
 
-export function listarUsuarios(params) {
-  return api('/admin/usuarios', { params })
+export function listarUsuarios({ q, rol, page } = {}, opciones) {
+  return api('/admin/usuarios', { ...opciones, params: { q: q || undefined, rol: rol || undefined, page } })
 }
 
 export function crearUsuario(datos) {
