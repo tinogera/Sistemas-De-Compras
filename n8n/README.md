@@ -7,7 +7,7 @@ Los workflows de esta carpeta mandan los mails del sistema. n8n los recibe del b
 | `aviso-solicitud-nueva.json` | webhooks `solicitud-creada` y `encargado-desasignado` | Avisa a los Encargados |
 | `resultado-solicitante.json` | webhook `solicitud-lista` | Mail al solicitante con el resultado de cada ítem |
 | `aviso-aprobacion-pendiente.json` | webhook `aprobacion-pendiente` | Mail al aprobador al que le toca decidir |
-| `recordatorios-diarios.json` | Lunes a viernes 9:00 | Pide los recordatorios al backend, manda los mails y avisa que los envió |
+| `recordatorios-diarios.json` | Lunes a viernes 9:00 | Dos ramas: los ítems sin resolver (al Encargado) y las aprobaciones que esperan (a quienes pueden aprobar, nunca al que pidió). En las dos: pide los recordatorios al backend, manda los mails y avisa que los envió. Ritmo: urgencia Alta cada 3 días, Media y Baja cada 3 semanas |
 
 ## Puesta en marcha
 
@@ -18,7 +18,7 @@ Los workflows de esta carpeta mandan los mails del sistema. n8n los recibe del b
 3. En n8n, **Import from File** con cada JSON de esta carpeta.
 4. Crear las dos credenciales (Credentials → Create) y asignarlas en los nodos que las piden:
    - **SMTP**: host `mailpit`, puerto `1025`, sin usuario ni contraseña, SSL/TLS apagado. Se usa en los nodos Send Email.
-   - **Header Auth**: nombre `X-API-Key`, valor el mismo `N8N_API_KEY` del `.env`. Se usa en los dos nodos HTTP Request de `recordatorios-diarios`.
+   - **Header Auth**: nombre `X-API-Key`, valor el mismo `N8N_API_KEY` del `.env`. Se usa en los cuatro nodos HTTP Request de `recordatorios-diarios`.
 5. Activar los 4 workflows (switch **Active**). Con el workflow inactivo, `/webhook/...` no responde.
 
 ## Mandar los mails de verdad (Gmail)
