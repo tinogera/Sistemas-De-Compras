@@ -1,9 +1,10 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate, useOutletContext, useSearchParams } from 'react-router'
 import { listarAprobaciones } from '../../api/aprobaciones.js'
 import { useAuth } from '../../auth/useAuth.js'
 import { Icono, Insignia, Urgencia, Vos } from '../../components/InsigniasAprobacion.jsx'
 import TablaPaginada from '../../components/TablaPaginada.jsx'
+import { useRecargaEnVivo } from '../../tiempoReal/useTiempoReal.js'
 import { esperaLarga, formatearMonto, hace, fechaHora, normalizarFila, URGENCIAS } from '../../utils/aprobacion.js'
 import '../../components/aprobaciones.css'
 import './Aprobaciones.css'
@@ -120,6 +121,38 @@ export default function Aprobaciones() {
     return () => solicitud.abort()
   }, [vista.id, pagina, clave])
 
+  // Tiempo real: un cambio de precio o de aprobación recarga la página actual sin esqueleto.
+  // Las filas que no estaban llevan "Nuevo"; las que cambiaron se resaltan un momento.
+  const [marcas, setMarcas] = useState({ clave: null, nuevas: new Set(), resaltadas: new Set() })
+  const consultaVigente = useRef(consulta)
+  const temporizador = useRef(null)
+  useEffect(() => { consultaVigente.current = consulta })
+  useEffect(() => () => clearTimeout(temporizador.current), [])
+  useRecargaEnVivo((senal) => senal.tipo === 'APROBACION_CAMBIO' || senal.tipo === 'PRECIO_ACTUALIZADO', () => {
+    const pedida = clave
+    listarAprobaciones({ vista: vista.id, page: pagina, size: TAMANIO })
+      .then((datos) => {
+        const antes = consultaVigente.current
+        if (antes?.clave !== pedida || antes.error) return
+        const filas = (datos.contenido ?? []).map(normalizarFila)
+        const previas = new Map(antes.filas.map((f) => [f.itemId, JSON.stringify(f)]))
+        const nuevas = filas.filter((f) => !previas.has(f.itemId)).map((f) => f.itemId)
+        const cambiadas = filas.filter((f) => previas.has(f.itemId) && previas.get(f.itemId) !== JSON.stringify(f)).map((f) => f.itemId)
+        setConsulta({ clave: pedida, filas, total: datos.totalElementos ?? 0 })
+        if (!nuevas.length && !cambiadas.length) return
+        setMarcas((m) => {
+          const base = m.clave === pedida ? m : { nuevas: new Set(), resaltadas: new Set() }
+          return { clave: pedida, nuevas: new Set([...base.nuevas, ...nuevas]), resaltadas: new Set([...nuevas, ...cambiadas]) }
+        })
+        resumen?.actualizar?.()
+        clearTimeout(temporizador.current)
+        temporizador.current = setTimeout(() => setMarcas((m) => ({ ...m, resaltadas: new Set() })), 2400)
+      })
+      .catch(() => { /* la próxima señal o la consulta del plan B lo vuelve a intentar */ })
+  })
+  const nuevas = marcas.clave === clave ? marcas.nuevas : null
+  const resaltadas = marcas.clave === clave ? marcas.resaltadas : null
+
   const cargando = consulta?.clave !== clave
   const contadorParaDecidir = resumen?.contadores?.aprobaciones
 
@@ -171,7 +204,8 @@ export default function Aprobaciones() {
         cargando={cargando} error={consulta?.error} onReintentar={() => setIntento((n) => n + 1)}
         vacio={VACIOS[vista.id]} nota={nota}
         onFila={irAlDetalle} claveFila={(f) => f.itemId}
-        etiquetaFila={(f) => `${f.detalle}, ${f.solicitante}, urgencia ${URGENCIAS[f.urgencia]?.[1] ?? f.urgencia}`}
+        claseFila={(f) => [nuevas?.has(f.itemId) && 'ap-fila--nueva', resaltadas?.has(f.itemId) && 'ap-fila--resaltada'].filter(Boolean).join(' ') || undefined}
+        etiquetaFila={(f) => `${nuevas?.has(f.itemId) ? 'Nuevo: ' : ''}${f.detalle}, ${f.solicitante}, urgencia ${URGENCIAS[f.urgencia]?.[1] ?? f.urgencia}`}
       />
     </main>
   )

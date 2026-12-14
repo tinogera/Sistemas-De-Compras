@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import * as api from '../api/ordenes';
+import { useRecargaEnVivo } from '../tiempoReal/useTiempoReal';
 
 import { normalizarOrden } from '../utils/ordenes';
 import { extraerLista } from '../utils/paginas';
@@ -37,6 +38,9 @@ export function useOrdenes() {
     cargar({ signal: ctrl.signal });
     return () => ctrl.abort();
   }, [cargar]);
+
+  // Una orden generada o enviada (por otro Encargado, por ejemplo) aparece sin recargar.
+  useRecargaEnVivo((senal) => senal.tipo === 'ORDEN_CAMBIO', () => cargar({ silencioso: true }));
 
   // "hace X" y el aviso de 48 h se mantienen al día
   useEffect(() => {

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import * as api from '../api/compras';
+import { useRecargaEnVivo } from '../tiempoReal/useTiempoReal';
 
 import { esMio, extraerLista, normalizarItem } from '../utils/bandeja';
 
@@ -20,7 +21,7 @@ const sinId = (set, id) => {
  * Eventos en vivo (comparando cada recarga con la anterior):
  *   alLlegarNuevos(items)  ítems que no estaban y quedaron sin tomar
  *   alAprobarse(items)     ítems míos cuya aprobación pasó a APROBADA
- * Si el backend ofrece SSE, alcanza con reemplazar el setInterval por un EventSource que llame a cargar().
+ * Se recarga en silencio al llegar una señal de tiempo real (T24.2) y, por las dudas, cada 30 s.
  */
 export function useBandeja({ yoId, alLlegarNuevos, alAprobarse } = {}) {
   const [items, setItems] = useState([]);
@@ -110,6 +111,9 @@ export function useBandeja({ yoId, alLlegarNuevos, alAprobarse } = {}) {
     cargar({ signal: ctrl.signal });
     return () => ctrl.abort();
   }, [cargar]);
+
+  // Una solicitud nueva o un cambio de ítem, precio o aprobación cambia la lista; las órdenes no.
+  useRecargaEnVivo((senal) => senal.tipo !== 'ORDEN_CAMBIO', () => cargar({ silencioso: true }));
 
   useEffect(() => {
     const t = setInterval(() => {
