@@ -62,7 +62,24 @@ class AvisosN8nTest {
         ArgumentCaptor<Object> datos = ArgumentCaptor.forClass(Object.class);
         verify(n8n).enviar(eq("solicitud-creada"), datos.capture());
         assertEquals(new AvisosN8n.SolicitudNueva(1587L, "Laura", "Eventos", "ALTA", LocalDate.of(2026, 12, 1), 2,
-                List.of("enc@x.com")), datos.getValue());
+                List.of("enc@x.com"), List.of("enc@x.com")), datos.getValue());
+    }
+
+    @Test
+    void solicitudCreadaTambienAvisaALosSupervisoresSinRepetirNiAvisarleAlQueLaPidio() {
+        when(auth.obtenerUsuario(5L)).thenReturn(usuario(5L, "Sofía", "Sup@x.com", Rol.SUPERVISOR));
+        when(auth.nombreSector(2L)).thenReturn("Eventos");
+        when(auth.emailsEncargadosActivos()).thenReturn(List.of("enc@x.com", "doble@x.com"));
+        when(auth.emailsActivosConRol(Rol.SUPERVISOR)).thenReturn(List.of("sup@x.com", "doble@x.com", "jefa@x.com"));
+        var item = new SolicitudCreada.ItemCreado(1L, TipoItem.PRODUCTO, 3L, BigDecimal.ONE, "Pelotero",
+                BigDecimal.TEN, Moneda.ARS);
+
+        avisos().alCrearseLaSolicitud(new SolicitudCreada(UUID.randomUUID(), Instant.now(), 1587L, 5L, 2L,
+                Urgencia.ALTA, null, List.of(item)));
+
+        ArgumentCaptor<AvisosN8n.SolicitudNueva> datos = ArgumentCaptor.forClass(AvisosN8n.SolicitudNueva.class);
+        verify(n8n).enviar(eq("solicitud-creada"), datos.capture());
+        assertEquals(List.of("enc@x.com", "doble@x.com", "jefa@x.com"), datos.getValue().destinatarios());
     }
 
     @Test

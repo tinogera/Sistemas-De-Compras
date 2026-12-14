@@ -3,6 +3,7 @@ package com.Sistem.Solicitude_Compra.integraciones.servicio;
 import com.Sistem.Solicitude_Compra.aprobaciones.AprobacionesApi;
 import com.Sistem.Solicitude_Compra.auth.AuthApi;
 import com.Sistem.Solicitude_Compra.auth.UsuarioResumen;
+import com.Sistem.Solicitude_Compra.compartido.tipos.Rol;
 import com.Sistem.Solicitude_Compra.catalogo.CatalogoApi;
 import com.Sistem.Solicitude_Compra.compartido.eventos.EncargadoDesasignado;
 import com.Sistem.Solicitude_Compra.compartido.eventos.PasoAprobacionActivado;
@@ -13,6 +14,7 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Objects;
+import java.util.stream.Stream;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.modulith.events.ApplicationModuleListener;
@@ -41,9 +43,16 @@ public class AvisosN8n {
     @ApplicationModuleListener
     void alCrearseLaSolicitud(SolicitudCreada e) {
         UsuarioResumen solicitante = auth.obtenerUsuario(e.solicitanteId());
+        List<String> encargados = auth.emailsEncargadosActivos();
+        // Le llega a quienes la van a gestionar (Encargados) y a quienes pueden aprobarla (Supervisores),
+        // nunca al que la pidió.
+        List<String> destinatarios = Stream.concat(encargados.stream(),
+                        auth.emailsActivosConRol(Rol.SUPERVISOR).stream())
+                .filter(email -> !email.equalsIgnoreCase(solicitante.email()))
+                .distinct().toList();
         n8n.enviar("solicitud-creada", new SolicitudNueva(e.solicitudId(), solicitante.nombre(),
                 auth.nombreSector(e.sectorId()), e.urgencia().name(), e.fechaNecesaria(), e.items().size(),
-                auth.emailsEncargadosActivos()));
+                encargados, destinatarios));
     }
 
     @ApplicationModuleListener
@@ -96,7 +105,8 @@ public class AvisosN8n {
     }
 
     record SolicitudNueva(Long solicitudId, String solicitanteNombre, String sector, String urgencia,
-                          LocalDate fechaNecesaria, int cantidadItems, List<String> emailsEncargados) {
+                          LocalDate fechaNecesaria, int cantidadItems, List<String> emailsEncargados,
+                          List<String> destinatarios) {
     }
 
     record ItemResultado(String categoria, String detalle, String resultado, String proveedor,

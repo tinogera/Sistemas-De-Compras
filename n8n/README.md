@@ -27,14 +27,15 @@ Por defecto los mails quedan en Mailpit. Para que lleguen a casillas reales:
 
 1. Poner los mails reales de los usuarios de prueba en `back/.env` (`EMAIL_SOLICITANTE`, `EMAIL_ENCARGADO`, `EMAIL_SUPERVISOR`, `EMAIL_ADMIN`, `EMAIL_GG`). Se aplican al crear los usuarios, o sea, con la base vacía. Si ya existen, cambiarles el mail desde Admin → Usuarios. No ponerlos en el código: el repo es público.
 2. En la cuenta de Gmail que va a mandar los mails: activar la **verificación en dos pasos** y crear una **contraseña de aplicación** (Cuenta de Google → Seguridad → Contraseñas de aplicaciones). Conviene una cuenta @gmail.com: en las cuentas institucionales suele estar bloqueado.
-3. En n8n, abrir la credencial SMTP que usan los nodos Send Email y cambiarla por: host `smtp.gmail.com`, puerto `465`, SSL/TLS **prendido**, usuario la dirección de Gmail, contraseña la de aplicación (16 letras, sin espacios). Guardar con **Test** para verificar que conecta.
-4. Gmail manda todo como esa cuenta, aunque el nodo diga `compras@sistema.local` en el remitente. Los mails pueden caer en Spam las primeras veces.
+3. En `back/.env`, poner `MAIL_REMITENTE=Sistema de Compras <tu.cuenta@gmail.com>` (la misma cuenta de Gmail) y recrear n8n con `docker compose up -d n8n`. Los cuatro workflows toman el remitente de esa variable; si está vacía, usan `compras@sistema.local`.
+4. En n8n, abrir la credencial SMTP que usan los nodos Send Email y cambiarla por: host `smtp.gmail.com`, puerto `465`, SSL/TLS **prendido**, usuario la dirección de Gmail, contraseña la de aplicación (16 letras, sin espacios). Guardar con **Test** para verificar que conecta.
+5. Gmail manda todo como la cuenta de la credencial. Los mails pueden caer en Spam las primeras veces.
 
 Para volver a Mailpit: host `mailpit`, puerto `1025`, sin usuario ni contraseña, SSL/TLS apagado.
 
 ## Cosas a tener en cuenta
 
-- El backend corre fuera de Docker, así que n8n lo llama como `http://host.docker.internal:8080` (ya configurado en los nodos).
+- El backend corre fuera de Docker, así que n8n lo llama como `http://host.docker.internal:8080`. Si el backend escucha en otro puerto, poner `BACKEND_URL=http://host.docker.internal:<puerto>` en `back/.env` y recrear n8n.
 - Los links a la aplicación en los mails apuntan a `http://localhost:5173`; cambiarlo en `aviso-aprobacion-pendiente` si el front corre en otro puerto.
 - Si n8n está caído, el backend deja el evento pendiente y lo reintenta (no se pierden avisos).
 - Nunca escribir la API key dentro de un nodo: se exporta con el workflow. Antes de commitear, revisar: `grep -i -E "password|apikey|x-api-key" n8n/workflows/*.json`.
