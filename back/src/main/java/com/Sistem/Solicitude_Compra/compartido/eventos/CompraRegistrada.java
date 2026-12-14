@@ -21,5 +21,6 @@ public record CompraRegistrada(
         Long cotizacionId,
         Moneda moneda,
         BigDecimal precioTotal,
-        Long encargadoId) {
+        Long encargadoId,
+        Long solicitanteId) {
 }

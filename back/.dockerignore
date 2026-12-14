@@ -1,0 +1,5 @@
+target/
+adjuntos/
+.env
+.idea/
+*.iml

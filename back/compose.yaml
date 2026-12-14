@@ -22,6 +22,10 @@ services:
       - 'GENERIC_TIMEZONE=America/Argentina/Buenos_Aires'
       - 'TZ=America/Argentina/Buenos_Aires'
       - 'N8N_ENFORCE_SETTINGS_FILE_PERMISSIONS=true'
+      # Los workflows leen BACKEND_URL con $env.
+      - 'N8N_BLOCK_ENV_ACCESS_IN_NODE=false'
+      # Dónde escucha el backend (corre fuera de Docker): sirve si server.port no es 8080.
+      - 'BACKEND_URL=${BACKEND_URL:-http://host.docker.internal:8080}'
     ports:
       - '127.0.0.1:${PORT_N8N:-5678}:5678'
     volumes:

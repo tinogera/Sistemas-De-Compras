@@ -1,6 +1,7 @@
 package com.Sistem.Solicitude_Compra.solicitudes.web;
 
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.argThat;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.never;
@@ -100,6 +101,23 @@ class SolicitudControllerTest {
                 .andExpect(jsonPath("$.estado").value("EN_REVISION"))
                 .andExpect(jsonPath("$.items[0].id").value(4021))
                 .andExpect(jsonPath("$.items[0].estado").value("PENDIENTE"));
+    }
+
+    @Test
+    void crearAceptaDecimalesExactosDelFormulario() throws Exception {
+        Solicitud creada = new Solicitud();
+        creada.setId(1587L);
+        when(usuarioActual.id()).thenReturn(7L);
+        when(service.crear(eq(7L), any(), any())).thenReturn(new ResultadoCreacion(creada, true));
+
+        String datos = item("").replace("\"cantidad\":2", "\"cantidad\":\"1.50\"")
+                .replace("\"precioEstimado\":1000", "\"precioEstimado\":\"99999999999999.99\"");
+        mockMvc.perform(post("/api/v1/solicitudes").with(solicitante()).contentType(MediaType.APPLICATION_JSON)
+                        .content(body(manana(), "[" + datos + "]")))
+                .andExpect(status().isCreated());
+
+        verify(service).crear(eq(7L), argThat(request -> request.items().getFirst().cantidad().toPlainString().equals("1.50")
+                && request.items().getFirst().precioEstimado().toPlainString().equals("99999999999999.99")), any());
     }
 
     @Test

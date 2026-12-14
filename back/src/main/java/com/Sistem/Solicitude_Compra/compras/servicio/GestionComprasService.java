@@ -192,7 +192,7 @@ public class GestionComprasService {
                 gestion.getSectorId(), gestion.getCategoriaId(), gestion.getTipo(), gestion.getDetalle(),
                 gestion.getCantidad(), proveedorId, proveedor.razonSocial(),
                 elegida == null ? null : elegida.getId(), gestion.getMonedaTotal(), gestion.getPrecioTotal(),
-                gestion.getEncargadoId()));
+                gestion.getEncargadoId(), gestion.getSolicitanteId()));
         publicarResuelto(gestion, "COMPRADO", proveedor.razonSocial(), null);
     }
 

@@ -12,6 +12,7 @@ import com.Sistem.Solicitude_Compra.solicitudes.dominio.Solicitud;
 import jakarta.persistence.EntityManager;
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
@@ -52,6 +53,23 @@ class SolicitudRepositoryTest {
         assertThat(solicitudes.findBySolicitanteIdAndEstado(10L, EstadoSolicitud.LISTA, orden)).isEmpty();
         assertThat(solicitudes.findByEstado(EstadoSolicitud.EN_REVISION, orden).getTotalElements())
                 .isGreaterThanOrEqualTo(3);
+    }
+
+    @Test
+    void paginaLasSolicitudesPorPrioridadDeUrgencia() {
+        for (Urgencia urgencia : List.of(Urgencia.BAJA, Urgencia.ALTA, Urgencia.MEDIA)) {
+            Solicitud solicitud = solicitud(23L, 1);
+            solicitud.setUrgencia(urgencia);
+            solicitudes.save(solicitud);
+        }
+        solicitudes.flush();
+        var orden = Sort.by("prioridadUrgencia").descending();
+
+        var primera = solicitudes.findBySolicitanteId(23L, PageRequest.of(0, 2, orden));
+        var segunda = solicitudes.findBySolicitanteId(23L, PageRequest.of(1, 2, orden));
+
+        assertThat(primera).extracting(Solicitud::getUrgencia).containsExactly(Urgencia.ALTA, Urgencia.MEDIA);
+        assertThat(segunda).extracting(Solicitud::getUrgencia).containsExactly(Urgencia.BAJA);
     }
 
     @Test

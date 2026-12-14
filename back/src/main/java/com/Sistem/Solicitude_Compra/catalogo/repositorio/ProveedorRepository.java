@@ -23,9 +23,11 @@ public interface ProveedorRepository extends JpaRepository<Proveedor, Long> {
 
     boolean existsByCuitAndIdNot(String cuit, Long id);
 
+    // cast(:q as String): si la primera llamada llega con q = null, Hibernate no puede deducir el tipo,
+    // lo manda como bytea y deja ese plan en caché (lower(bytea) no existe en Postgres).
     @Query("""
         select p from Proveedor p
-        where (:q is null or lower(p.razonSocial) like lower(concat('%', :q, '%')))
+        where (cast(:q as String) is null or lower(p.razonSocial) like lower(concat('%', cast(:q as String), '%')))
           and (:activo is null or p.activo = :activo)
           and (:categoriaId is null or exists (
                 select 1 from p.categorias c where c.id = :categoriaId))

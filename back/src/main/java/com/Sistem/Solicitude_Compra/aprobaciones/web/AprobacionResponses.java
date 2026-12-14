@@ -66,7 +66,9 @@ public final class AprobacionResponses {
             String proveedor,
             String reglaNombre,
             EstadoCadena estado,
-            List<PasoDetalle> pasos) {
+            List<PasoDetalle> pasos,
+            /** El que consulta es el que pidió: nadie decide sobre su propio pedido. */
+            boolean esPedidoPropio) {
     }
 
     public record Resumen(boolean esAprobador, long paraDecidir) {

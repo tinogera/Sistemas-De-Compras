@@ -50,6 +50,10 @@ public class PasoItem {
 
     private Instant decididoEn;
 
+    /** Último recordatorio mandado al aprobador (T23.8); null si nunca se mandó. */
+    @Column(name = "ultimo_recordatorio_en")
+    private Instant ultimoRecordatorioEn;
+
     // Obligatorio cuando el estado es RECHAZADO (CHECK en la base).
     @Column(columnDefinition = "text")
     private String motivo;

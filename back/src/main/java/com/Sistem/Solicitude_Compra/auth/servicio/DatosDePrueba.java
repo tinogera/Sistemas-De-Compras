@@ -8,6 +8,7 @@ import com.Sistem.Solicitude_Compra.compartido.tipos.Rol;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+import org.springframework.core.env.Environment;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
@@ -31,13 +32,15 @@ public class DatosDePrueba implements CommandLineRunner {
     private final SectorRepository sectores;
     private final PasswordEncoder encoder;
     private final String password;
+    private final Environment entorno;
 
     public DatosDePrueba(UsuarioRepository usuarios, SectorRepository sectores, PasswordEncoder encoder,
-                         @Value("${app.datos-prueba-password}") String password) {
+                         @Value("${app.datos-prueba-password}") String password, Environment entorno) {
         this.usuarios = usuarios;
         this.sectores = sectores;
         this.encoder = encoder;
         this.password = password;
+        this.entorno = entorno;
     }
 
     @Override
@@ -59,12 +62,17 @@ public class DatosDePrueba implements CommandLineRunner {
                     });
             porNombre.put(nombre, s);
         }
-        crear("solicitante@test.com", "Solicitante de prueba", porNombre.get("Recursos Humanos"), Rol.SOLICITANTE);
-        crear("encargado@test.com", "Encargado de prueba", porNombre.get("Compras"), Rol.ENCARGADO);
-        crear("admin@test.com", "Admin de prueba", porNombre.get("Administración"), Rol.ADMIN);
-        crear("supervisor@test.com", "Supervisor de prueba", porNombre.get("Administración"), Rol.SUPERVISOR);
+        crear(email("solicitante"), "Solicitante de prueba", porNombre.get("Recursos Humanos"), Rol.SOLICITANTE);
+        crear(email("encargado"), "Encargado de prueba", porNombre.get("Compras"), Rol.ENCARGADO);
+        crear(email("admin"), "Admin de prueba", porNombre.get("Administración"), Rol.ADMIN);
+        crear(email("supervisor"), "Supervisor de prueba", porNombre.get("Administración"), Rol.SUPERVISOR);
         // Aprobador del paso de sector: es un usuario común de Gerencia General.
-        crear("gg@test.com", "Gerencia General de prueba", porNombre.get("Gerencia General"), Rol.SOLICITANTE);
+        crear(email("gg"), "Gerencia General de prueba", porNombre.get("Gerencia General"), Rol.SOLICITANTE);
+    }
+
+    /** El mail de cada usuario sale de app.datos-prueba-emails.* (EMAIL_SOLICITANTE, etc.); si falta, @test.com. */
+    private String email(String usuario) {
+        return entorno.getProperty("app.datos-prueba-emails." + usuario, usuario + "@test.com");
     }
 
     private void crear(String email, String nombre, Sector sector, Rol rol) {

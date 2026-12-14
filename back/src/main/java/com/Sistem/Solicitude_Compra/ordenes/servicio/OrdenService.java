@@ -8,6 +8,7 @@ import com.Sistem.Solicitude_Compra.ordenes.dominio.EstadoOrden;
 import com.Sistem.Solicitude_Compra.ordenes.dominio.OrdenPedido;
 import com.Sistem.Solicitude_Compra.ordenes.repositorio.OrdenPedidoRepository;
 import com.Sistem.Solicitude_Compra.ordenes.web.OrdenDetalleResponse;
+import com.Sistem.Solicitude_Compra.ordenes.web.OrdenResponse;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -17,6 +18,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.UUID;
 
 @Service
@@ -50,10 +53,39 @@ public class OrdenService {
     @Transactional(readOnly = true)
     public OrdenDetalleResponse obtener(Long id) {
         OrdenPedido orden = buscar(id);
-        String nombre = orden.getEnviadaPor() == null
-                ? null
-                : authApi.obtenerUsuario(orden.getEnviadaPor()).nombre();
-        return OrdenDetalleResponse.de(orden, nombre);
+        Nombres nombres = new Nombres();
+        return OrdenDetalleResponse.de(orden, nombres.usuario(orden.getEnviadaPor()),
+                nombres.usuario(orden.getSolicitanteId()), nombres.sector(orden.getSectorId()));
+    }
+
+    /** Lista con los nombres resueltos; cada usuario y sector se busca una sola vez por pedido. */
+    @Transactional(readOnly = true)
+    public Page<OrdenResponse> listarConNombres(EstadoOrden estado, Pageable pageable) {
+        Nombres nombres = new Nombres();
+        return listar(estado, pageable).map(nombres::respuesta);
+    }
+
+    @Transactional
+    public OrdenResponse marcarEnviadaConNombres(Long id, Long usuarioId) {
+        return new Nombres().respuesta(marcarEnviada(id, usuarioId));
+    }
+
+    private class Nombres {
+        private final Map<Long, String> usuarios = new HashMap<>();
+        private final Map<Long, String> sectores = new HashMap<>();
+
+        String usuario(Long id) {
+            return id == null ? null : usuarios.computeIfAbsent(id, i -> authApi.obtenerUsuario(i).nombre());
+        }
+
+        String sector(Long id) {
+            return id == null ? null : sectores.computeIfAbsent(id, authApi::nombreSector);
+        }
+
+        OrdenResponse respuesta(OrdenPedido o) {
+            return OrdenResponse.de(o, usuario(o.getEnviadaPor()), usuario(o.getSolicitanteId()),
+                    sector(o.getSectorId()));
+        }
     }
 
     @Transactional

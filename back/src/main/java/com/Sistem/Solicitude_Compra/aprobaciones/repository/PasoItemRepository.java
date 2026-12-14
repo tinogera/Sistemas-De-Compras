@@ -5,6 +5,7 @@ import com.Sistem.Solicitude_Compra.aprobaciones.dominio.Enums.EstadoPaso;
 import com.Sistem.Solicitude_Compra.aprobaciones.dominio.Enums.TipoAprobador;
 import com.Sistem.Solicitude_Compra.aprobaciones.dominio.PasoItem;
 import com.Sistem.Solicitude_Compra.compartido.tipos.Rol;
+import java.util.List;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.EntityGraph;
@@ -51,6 +52,12 @@ public interface PasoItemRepository extends JpaRepository<PasoItem, Long> {
                            @Param("tipoRol") TipoAprobador tipoRol, @Param("tipoSector") TipoAprobador tipoSector,
                            @Param("curso") EstadoCadena curso, @Param("pendiente") EstadoPaso pendiente,
                            Pageable pageable);
+
+    /** Todos los pasos que hoy esperan decisión (los activos de cada ítem en curso), para los recordatorios. */
+    @EntityGraph(attributePaths = "item")
+    @Query("select p from PasoItem p join p.item i where i.estado = :curso and p.estado = :pendiente"
+            + " and p.orden = " + MENOR_ORDEN_PENDIENTE)
+    List<PasoItem> activosPendientes(@Param("curso") EstadoCadena curso, @Param("pendiente") EstadoPaso pendiente);
 
     @EntityGraph(attributePaths = "item")
     @Query(value = "select p from PasoItem p where p.decididoPor = :usuarioId order by p.decididoEn desc",
