@@ -4,7 +4,10 @@ import * as api from '../api/catalogo';
 import { normalizarCategoria, normalizarProveedor } from '../utils/catalogo';
 import { extraerLista } from '../utils/paginas';
 
-const TAMANIO = 500; // el catálogo es chico: se carga entero y se filtra en pantalla
+// El catálogo es chico: se carga entero y se filtra en pantalla. 100 es el máximo por página del backend.
+const TAMANIO = 100;
+// GET /categorias exige q o estado: se piden los tres estados y se juntan.
+const ESTADOS = ['NUEVA', 'CONOCIDA', 'UNIFICADA'];
 const REFRESCO_MS = 30_000;
 
 /**
@@ -33,11 +36,11 @@ export function useCategorias({ conProveedores = false, alLlegarNueva } = {}) {
         setError(null);
       }
       try {
-        const [cs, ps] = await Promise.all([
-          api.listarCategorias({ size: TAMANIO }, signal),
+        const [porEstado, ps] = await Promise.all([
+          Promise.all(ESTADOS.map((estado) => api.listarCategorias({ estado, size: TAMANIO }, signal))),
           conProveedores ? api.listarProveedores({ size: TAMANIO }, signal) : null,
         ]);
-        const lista = extraerLista(cs).map(normalizarCategoria);
+        const lista = porEstado.flatMap(extraerLista).map(normalizarCategoria);
 
         const antes = previas.current;
         previas.current = new Set(lista.map((c) => c.id));
