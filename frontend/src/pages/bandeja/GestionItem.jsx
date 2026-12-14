@@ -11,6 +11,7 @@ import { useAuth } from '../../auth/useAuth.js'
 import Adjuntos from '../../components/Adjuntos.jsx'
 import EstadoPeticion from '../../components/EstadoPeticion.jsx'
 import Historial from '../../components/Historial.jsx'
+import { useRecargaEnVivo } from '../../tiempoReal/useTiempoReal.js'
 import PaginaEstado from '../../components/PaginaEstado.jsx'
 import './GestionItem.css'
 
@@ -997,7 +998,7 @@ function GestionItemContenido({ itemId }) {
     try {
       const datos = await cargarGestion(itemId)
       if (mia === secuencia.current) setConsulta({ id: itemId, datos })
-      return true
+      return datos
     } catch (e) {
       avisar('error', 'No se pudo actualizar el ítem', e?.mensaje ?? 'Volvé a intentar en un momento.')
       return false
@@ -1041,6 +1042,22 @@ function GestionItemContenido({ itemId }) {
     ])
     setProveedores({ sugeridos, todos: todos ?? proveedores.todos })
   }
+
+  // Tiempo real: cuando un aprobador decide o el ítem cambia por otro lado, se recarga y se avisa.
+  // Los cambios de precio no: en esta pantalla los hace el propio Encargado.
+  useRecargaEnVivo(
+      (senal) => String(senal.itemId) === String(itemId) && senal.tipo !== 'PRECIO_ACTUALIZADO',
+      async () => {
+        if (!item || conflicto || modal) return
+        const antes = item.estadoAprobacion
+        const nuevo = await recargar()
+        if (!nuevo || nuevo.estadoAprobacion === antes) return
+        resaltarDecision()
+        if (nuevo.estadoAprobacion === 'APROBADA') avisar('exito', 'La compra quedó aprobada', 'Ya podés registrar la compra.')
+        else if (nuevo.estadoAprobacion === 'RECHAZADA') avisar('error', 'Un aprobador rechazó el ítem', 'Mirá el motivo en la cadena.')
+        else avisar('info', 'La aprobación avanzó', 'Mirá la cadena para ver a quién le toca.')
+      },
+  )
 
   // Pide confirmación antes de tocar el precio si la cadena ya tiene aprobaciones.
   function conReinicio(fn, detalle) {

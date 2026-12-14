@@ -9,6 +9,7 @@ import PaginaEstado from '../../components/PaginaEstado.jsx'
 import PasosAprobacion from '../../components/PasosAprobacion.jsx'
 import Toasts from '../../components/Toasts.jsx'
 import { useToasts } from '../../hooks/useToasts.js'
+import { useRecargaEnVivo } from '../../tiempoReal/useTiempoReal.js'
 import { agruparPasos, diasVencida, fechaCorta, formatearMonto, normalizarDetalle } from '../../utils/aprobacion.js'
 import '../../components/aprobaciones.css'
 import { DialogoAprobar, DialogoRechazar } from './DialogosDecision.jsx'
@@ -223,6 +224,7 @@ export default function DetalleAprobacion() {
   const ultimoPrecio = useRef(null)
   const ocupado = useRef(false)
   const contadorCambios = useRef(0)
+  const traerEnSilencio = useRef(null)
 
   useEffect(() => { ocupado.current = enviando || dialogo !== null }, [enviando, dialogo])
 
@@ -249,11 +251,16 @@ export default function DetalleAprobacion() {
         if (!silencioso || error.status === 404 || error.status === 403) setConsulta({ itemId, error })
       })
     traer(false)
+    traerEnSilencio.current = () => traer(true)
     const reloj = setInterval(() => { if (!document.hidden && !ocupado.current) traer(true) }, ACTUALIZAR_CADA_MS)
     return () => { control.abort(); clearInterval(reloj) }
   }, [itemId, intento, avisar])
 
   const recargar = () => setIntento((n) => n + 1)
+
+  // Tiempo real: si cambia el precio o la cadena de este ítem, se recarga enseguida (aunque el diálogo esté
+  // abierto) para que el aprobador vea el aviso antes de decidir.
+  useRecargaEnVivo((senal) => String(senal.itemId) === String(itemId), () => traerEnSilencio.current?.())
 
   async function decidir(accion, paso, motivo) {
     setEnviando(true)

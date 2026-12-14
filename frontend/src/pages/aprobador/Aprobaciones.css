@@ -14,3 +14,15 @@
   .ap-pagina { padding: 20px 16px 72px; }
   .ap-titulo { font-size: 30px; }
 }
+
+/* T24.2 · tiempo real: fila que cambió (resaltado naranja que se desvanece) y fila nueva */
+.ap-tabla tr.ap-fila--resaltada td { animation: ap-flash-fila 2.4s ease-out; }
+@keyframes ap-flash-fila { 0%, 30% { background: rgba(224, 138, 60, .16); } 100% { background: transparent; } }
+.ap-tabla tr.ap-fila--nueva td:first-child::after {
+  content: 'Nuevo'; display: inline-block; margin-left: 8px; padding: 1px 7px; border-radius: 999px;
+  font-size: 11px; font-weight: 600; line-height: 18px; vertical-align: middle;
+  color: var(--naranja); background: rgba(224, 138, 60, .14);
+}
+@media (prefers-reduced-motion: reduce) {
+  .ap-tabla tr.ap-fila--resaltada td { animation: none; background: rgba(224, 138, 60, .1); }
+}

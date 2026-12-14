@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, useState } from 'react'
+import { useRecargaEnVivo } from '../tiempoReal/useTiempoReal.js'
 import { Link, useParams } from 'react-router'
 import { obtenerAprobacion } from "../api/aprobaciones.js";
 import { cancelarItem, cancelarSolicitud, editarItem, obtenerSolicitud } from "../api/solicitudes.js";
@@ -879,6 +880,13 @@ export default function DetalleSolicitud() {
       document.removeEventListener('visibilitychange', tick)
     }
   }, [enVivo])
+
+  // Tiempo real: una señal de esta solicitud (precio, aprobación o estado de un ítem) recarga en silencio,
+  // que resalta el ítem que cambió y avisa.
+  useRecargaEnVivo(
+      (senal) => datosRef.current != null && senal.solicitudId === datosRef.current.id,
+      () => refrescarRef.current(true),
+  )
 
   const solicitudIdTitulo = datos?.id
   useEffect(() => {

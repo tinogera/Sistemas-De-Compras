@@ -12,7 +12,7 @@ function paginasVisibles(actual, total) {
  */
 export default function TablaPaginada({
   columnas, filas, total, pagina, tamanio, onPagina, cargando, error, onReintentar,
-  vacio, nota, onFila, etiquetaFila, claveFila, idPanel, etiquetaPanel,
+  vacio, nota, onFila, etiquetaFila, claveFila, claseFila, idPanel, etiquetaPanel,
 }) {
   const paginas = Math.max(1, Math.ceil(total / tamanio))
   const desde = pagina * tamanio
@@ -70,7 +70,7 @@ export default function TablaPaginada({
           <tbody>
             {filas.map((fila) => (
               <tr
-                key={claveFila(fila)} tabIndex={0} aria-label={etiquetaFila?.(fila)}
+                key={claveFila(fila)} tabIndex={0} aria-label={etiquetaFila?.(fila)} className={claseFila?.(fila)}
                 onClick={() => onFila?.(fila)}
                 onKeyDown={(evento) => {
                   if (evento.target === evento.currentTarget && (evento.key === 'Enter' || evento.key === ' ')) {
