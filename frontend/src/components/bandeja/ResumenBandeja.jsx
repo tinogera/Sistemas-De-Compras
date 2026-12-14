@@ -10,7 +10,7 @@ const DATOS = [
 /** Cuatro números que también son atajos: onIr('sin-tomar' | 'mios' | 'listos' | 'alertas'). */
 export default function ResumenBandeja({ resumen, cargando, onIr }) {
   return (
-    <div className="resumen" aria-label="Resumen de la bandeja">
+    <div className="resumen-datos" aria-label="Resumen de la bandeja">
       {DATOS.map(([atajo, etiqueta, campo, pie]) => {
         const n = resumen[campo];
         return (

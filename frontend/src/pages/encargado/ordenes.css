@@ -201,7 +201,8 @@ dialog.modal::backdrop { background: rgba(10,9,8,.7); backdrop-filter: blur(2px)
 .encabezado { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; margin-bottom: 24px; }
 .titulo { font-size: 40px; line-height: 1.05; font-weight: 800; letter-spacing: -0.03em; }
 .bajada { margin-top: 8px; color: var(--texto-2); max-width: 720px; }
-.resumen { display: grid; grid-template-columns: 1fr 1fr 1.6fr; gap: 12px; margin-bottom: 24px; }
+/* Se llama resumen-datos (no .resumen) porque esta hoja es global y pisaba el resumen de Nueva solicitud */
+.resumen-datos { display: grid; grid-template-columns: 1fr 1fr 1.6fr; gap: 12px; margin-bottom: 24px; }
 .dato { background: var(--superficie); border: 1px solid var(--borde); border-radius: var(--radio-card); padding: 14px 16px; display: flex; flex-direction: column; gap: 4px; text-align: left; color: inherit; font: inherit; cursor: pointer; }
 .dato:hover { border-color: var(--borde-fuerte); }
 .dato--fijo { cursor: default; } .dato--fijo:hover { border-color: var(--borde); }
@@ -303,8 +304,8 @@ dialog.cajon::backdrop { background: rgba(10,9,8,.55); }
 @media (max-width: 860px) {
   .pagina { padding: 20px 16px 72px; }
   .titulo { font-size: 30px; }
-  .resumen { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .resumen .dato:last-child { grid-column: 1 / -1; }
+  .resumen-datos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .resumen-datos .dato:last-child { grid-column: 1 / -1; }
   .dato__num { font-size: 22px; }
   .filtros { gap: 12px; }
   .buscar, .f-prov, .filtros .campo { width: 100%; }
