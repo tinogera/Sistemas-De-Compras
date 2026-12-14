@@ -1,7 +1,7 @@
 import { api, apiArchivo } from './cliente.js'
 
-export function listarOrdenes(params) {
-  return api('/ordenes', { params })
+export function listarOrdenes(params, signal) {
+  return api('/ordenes', { params, signal })
 }
 
 export function obtenerOrden(id) {
@@ -17,9 +17,8 @@ export function marcarOrdenEnviada(id) {
 }
 
 
-export async function descargarPdf(id) {
-  const res = await descargarOrdenPdf(id);
-  const blob = await res.blob();
+export async function descargarPdf(orden) {
+  const blob = await descargarOrdenPdf(orden.id);
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;

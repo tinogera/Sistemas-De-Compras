@@ -2,6 +2,9 @@ import { useCallback, useEffect, useState } from 'react';
 import * as api from '../api/ordenes';
 
 import { normalizarOrden } from '../utils/ordenes';
+import { extraerLista } from '../utils/paginas';
+
+const TAMANIO = 200; // la pantalla pagina y filtra en el cliente
 
 /**
  * Carga las órdenes con fetch y expone la acción de marcar como enviada.
@@ -15,8 +18,8 @@ export function useOrdenes() {
   const cargar = useCallback(async ({ signal, silencioso = false } = {}) => {
     if (!silencioso) setEstado('cargando');
     try {
-      const crudas = await api.listarOrdenes(signal);
-      const lista = crudas.map(normalizarOrden);
+      const crudas = await api.listarOrdenes({ size: TAMANIO, sort: 'id,desc' }, signal);
+      const lista = extraerLista(crudas).map(normalizarOrden);
       setOrdenes(lista);
       setAhora(new Date());
       setEstado('ok');
@@ -30,6 +33,7 @@ export function useOrdenes() {
 
   useEffect(() => {
     const ctrl = new AbortController();
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- carga inicial (marca "cargando" y pide al backend)
     cargar({ signal: ctrl.signal });
     return () => ctrl.abort();
   }, [cargar]);
