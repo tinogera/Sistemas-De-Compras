@@ -78,6 +78,13 @@ public class OrdenPedido {
     @Column(name = "enviada_en")
     private Instant enviadaEn;
 
+    /** Quién pidió la compra y su sector (null en órdenes anteriores a que se guardaran). */
+    @Column(name = "solicitante_id")
+    private Long solicitanteId;
+
+    @Column(name = "sector_id")
+    private Long sectorId;
+
     public OrdenPedido(Long numero, Long itemId, Long solicitudId, Long proveedorId,
                        String proveedorRazonSocial, Long cotizacionId, TipoItem tipo,
                        String detalle, BigDecimal cantidad, Moneda moneda,
@@ -113,6 +120,23 @@ public class OrdenPedido {
         this.precioTotal = precioTotal;
         this.precioUnitario = calcularPrecioUnitario(precioTotal, cantidad);
         this.montoEnvio = montoEnvio;
+    }
+
+    public void asignarSolicitante(Long solicitanteId, Long sectorId) {
+        this.solicitanteId = solicitanteId;
+        this.sectorId = sectorId;
+    }
+
+    public Long getSolicitanteId() {
+        return solicitanteId;
+    }
+
+    public Long getSectorId() {
+        return sectorId;
+    }
+
+    public boolean conCotizacion() {
+        return cotizacionId != null;
     }
 
     private static BigDecimal calcularPrecioUnitario(BigDecimal precioTotal, BigDecimal cantidad) {

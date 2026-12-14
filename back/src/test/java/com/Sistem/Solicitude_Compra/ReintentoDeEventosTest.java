@@ -116,6 +116,6 @@ class ReintentoDeEventosTest {
     private static CompraRegistrada compraRegistrada() {
         return new CompraRegistrada(UUID.randomUUID(), Instant.now(), ITEM, 10L, 2L, 3L, TipoItem.PRODUCTO,
                 "Resma A4", new BigDecimal("3"), 5L, "Papelera Central SA", null, Moneda.ARS,
-                new BigDecimal("1200.00"), 1L);
+                new BigDecimal("1200.00"), 1L, 7L);
     }
 }

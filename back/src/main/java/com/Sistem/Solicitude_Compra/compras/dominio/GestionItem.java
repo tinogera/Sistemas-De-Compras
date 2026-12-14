@@ -115,6 +115,10 @@ public class GestionItem {
     @Column(name = "ultimo_recordatorio_en")
     private OffsetDateTime ultimoRecordatorioEn;
 
+    /** Quién pidió el ítem: viaja en CompraRegistrada para que Órdenes lo muestre. */
+    @Column(name = "solicitante_id")
+    private Long solicitanteId;
+
     // Sin valor inicial: con version null Spring Data trata la entidad como nueva (persist, no merge).
     @Version
     @Column(nullable = false)
@@ -373,6 +377,14 @@ public class GestionItem {
     }
 
     // Estados terminales para reasignar: COMPRADO, RECHAZADO y CANCELADO.
+    public Long getSolicitanteId() {
+        return solicitanteId;
+    }
+
+    public void setSolicitanteId(Long solicitanteId) {
+        this.solicitanteId = solicitanteId;
+    }
+
     private boolean estaCerrada() {
         return estado == EstadoGestion.COMPRADO
                 || estado == EstadoGestion.RECHAZADO

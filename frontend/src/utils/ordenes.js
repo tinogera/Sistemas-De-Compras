@@ -31,8 +31,9 @@ export function normalizarOrden(r) {
     enviadaPorNombre: r.enviadaPorNombre ?? null,
     enviadaEn: r.enviadaEn ? new Date(r.enviadaEn) : null,
     conCotizacion: Boolean(r.conCotizacion),
-    solicitanteNombre: r.solicitanteNombre,
-    solicitanteSector: r.solicitanteSector,
+    // Las órdenes generadas antes de que se guardara el solicitante vienen sin estos datos.
+    solicitanteNombre: r.solicitanteNombre ?? 'El solicitante',
+    solicitanteSector: r.solicitanteSector ?? '—',
     corregida: r.totalCorregido ?? null,
   };
 }

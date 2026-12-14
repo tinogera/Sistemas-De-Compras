@@ -46,11 +46,13 @@ public class ComprasEventListener {
             }
             // El constructor deja estado = PENDIENTE, estadoAprobacion = EN_CURSO
             // y deriva la prioridad de la urgencia.
-            gestiones.save(new GestionItem(
+            GestionItem gestion = new GestionItem(
                     item.itemId(), evento.solicitudId(), evento.sectorId(), item.categoriaId(),
                     item.tipo(), item.detalle(), item.cantidad(), evento.urgencia(),
                     evento.fechaNecesaria(), solicitadoEn,
-                    item.precioEstimado(), item.monedaEstimada()));
+                    item.precioEstimado(), item.monedaEstimada());
+            gestion.setSolicitanteId(evento.solicitanteId());
+            gestiones.save(gestion);
         }
     }
 

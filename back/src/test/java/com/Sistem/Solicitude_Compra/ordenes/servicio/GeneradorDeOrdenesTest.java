@@ -40,6 +40,8 @@ class GeneradorDeOrdenesTest {
         verify(ordenes).save(guardada.capture());
         assertEquals(7L, guardada.getValue().getNumero());
         assertEquals(10L, guardada.getValue().getItemId());
+        assertEquals(77L, guardada.getValue().getSolicitanteId());
+        assertEquals(40L, guardada.getValue().getSectorId());
         assertEquals(0, new BigDecimal("50.00").compareTo(guardada.getValue().getPrecioUnitario()));
 
         ArgumentCaptor<OrdenGenerada> publicado = ArgumentCaptor.forClass(OrdenGenerada.class);
@@ -62,6 +64,6 @@ class GeneradorDeOrdenesTest {
     private static CompraRegistrada compra() {
         return new CompraRegistrada(UUID.randomUUID(), Instant.now(), 10L, 20L, 40L, 50L,
                 TipoItem.PRODUCTO, "Lapiceras", new BigDecimal("20"), 30L, "Papelera SA", null,
-                Moneda.ARS, new BigDecimal("1000.00"), 99L);
+                Moneda.ARS, new BigDecimal("1000.00"), 99L, 77L);
     }
 }
