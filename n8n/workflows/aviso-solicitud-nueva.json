@@ -51,7 +51,7 @@
     },
     {
       "parameters": {
-        "fromEmail": "={{ $env.MAIL_REMITENTE || 'Sistema de Compras <compras@sistema.local>' }}",
+        "fromEmail": "Sistema de Compras <compras@sistema.local>",
         "toEmail": "={{ ($json.body.destinatarios || $json.body.emailsEncargados).join(',') }}",
         "subject": "=Nueva solicitud #{{ $json.body.solicitudId }} — urgencia {{ $json.body.urgencia }}",
         "emailFormat": "text",
@@ -123,7 +123,7 @@
     },
     {
       "parameters": {
-        "fromEmail": "={{ $env.MAIL_REMITENTE || 'Sistema de Compras <compras@sistema.local>' }}",
+        "fromEmail": "Sistema de Compras <compras@sistema.local>",
         "toEmail": "={{ $json.body.emailsEncargados.join(',') }}",
         "subject": "Hay ítems sin asignar en la bandeja",
         "emailFormat": "text",

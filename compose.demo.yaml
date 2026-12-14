@@ -79,7 +79,6 @@ services:
       TZ: America/Argentina/Buenos_Aires
       N8N_ENFORCE_SETTINGS_FILE_PERMISSIONS: "true"
       N8N_BLOCK_ENV_ACCESS_IN_NODE: "false"
-      MAIL_REMITENTE: ${MAIL_REMITENTE:-}
     ports:
       - "127.0.0.1:${DEMO_PORT_N8N:-5678}:5678"
     volumes:

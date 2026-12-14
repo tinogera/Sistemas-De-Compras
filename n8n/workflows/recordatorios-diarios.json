@@ -77,7 +77,7 @@
     },
     {
       "parameters": {
-        "fromEmail": "={{ $env.MAIL_REMITENTE || 'Sistema de Compras <compras@sistema.local>' }}",
+        "fromEmail": "Sistema de Compras <compras@sistema.local>",
         "toEmail": "={{ $json.destinatarios.join(',') }}",
         "subject": "=Recordatorio: {{ $json.detalle }} (urgencia {{ $json.urgencia }})",
         "emailFormat": "text",
@@ -178,7 +178,7 @@
     },
     {
       "parameters": {
-        "fromEmail": "={{ $env.MAIL_REMITENTE || 'Sistema de Compras <compras@sistema.local>' }}",
+        "fromEmail": "Sistema de Compras <compras@sistema.local>",
         "toEmail": "={{ $json.destinatarios.join(',') }}",
         "subject": "=Te falta aprobar: {{ $json.detalle }} (urgencia {{ $json.urgencia }})",
         "emailFormat": "text",
