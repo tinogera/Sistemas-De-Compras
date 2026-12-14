@@ -11,9 +11,9 @@
 .detalle-sol *::after { box-sizing: border-box; }
 
 .detalle-sol {
-  max-width: 1280px;
+  width: min(100%, 1280px);
   margin: 0 auto;
-  padding: 28px 24px 96px;
+  padding: 32px 24px 96px;
   color: var(--texto);
   font: 15px/1.5 var(--sans);
 

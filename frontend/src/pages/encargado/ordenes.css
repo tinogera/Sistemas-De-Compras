@@ -197,7 +197,7 @@ dialog.modal::backdrop { background: rgba(10,9,8,.7); backdrop-filter: blur(2px)
 
 
 /* Encabezado, resumen y pestañas (de aprobadas/BandejaMock.html) */
-.pagina { max-width: 1280px; margin: 0 auto; padding: 32px 24px 96px; }
+.pagina { width: min(100%, 1280px); margin: 0 auto; padding: 32px 24px 96px; }
 .encabezado { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; margin-bottom: 24px; }
 .titulo { font-size: 40px; line-height: 1.05; font-weight: 800; letter-spacing: -0.03em; }
 .bajada { margin-top: 8px; color: var(--texto-2); max-width: 720px; }

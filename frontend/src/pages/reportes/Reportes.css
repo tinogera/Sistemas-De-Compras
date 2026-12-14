@@ -11,7 +11,7 @@
 .reportes .num { font-family: var(--mono); font-variant-numeric: tabular-nums; }
 
 /* Página */
-.reportes.pagina { max-width: 1280px; margin: 0 auto; padding: 32px 24px 96px; }
+.reportes.pagina { width: min(100%, 1280px); margin: 0 auto; padding: 32px 24px 96px; }
 .reportes .encabezado { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; margin-bottom: 20px; }
 .reportes .titulo { font-size: 40px; line-height: 1.05; font-weight: 800; letter-spacing: -0.03em; }
 .reportes .bajada { margin-top: 8px; color: var(--texto-2); max-width: 680px; }

@@ -1,5 +1,5 @@
 /* Pantalla Detalle de aprobación (T25.1). */
-.ap-pagina.ap-pagina--detalle { max-width: 1280px; margin: 0 auto; padding: 28px 24px 96px; }
+.ap-pagina.ap-pagina--detalle { width: min(100%, 1280px); margin: 0 auto; padding: 32px 24px 96px; }
 .ap-migas { font-size: 13px; color: var(--apagado); display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
 .ap-migas a { color: var(--apagado); text-decoration: none; } .ap-migas a:hover { color: var(--texto); }
 .ap-cabecera { margin: 10px 0 24px; }
