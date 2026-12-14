@@ -15,6 +15,7 @@ import Ordenes from './pages/encargado/Ordenes.jsx'
 import Proveedores from './pages/encargado/Proveedores.jsx'
 import Inicio from './pages/Inicio.jsx'
 import Login from './pages/Login.jsx'
+import MisSolicitudes from './pages/solicitante/MisSolicitudes.jsx'
 import Reportes from './pages/reportes/Reportes.jsx'
 import Sectores from './pages/admin/Sectores.jsx'
 import Usuarios from './pages/admin/Usuarios.jsx'
@@ -38,7 +39,6 @@ const rutasConPantalla = [
 ]
 
 const rutasPendientes = [
-    [accesos.solicitudes],
     [accesos.ordenes, '/ordenes/:id', 'Detalle de la orden', obtenerOrden],
 ]
 
@@ -70,6 +70,9 @@ export default function App() {
                                 <RutaProtegida roles={acceso.roles} seccion={titulo}>{pantalla}</RutaProtegida>
                             } />
                         ))}
+                        <Route path={accesos.solicitudes.ruta} element={
+                            <RutaProtegida roles={accesos.solicitudes.roles} seccion={accesos.solicitudes.titulo}><MisSolicitudes /></RutaProtegida>
+                        } />
                         <Route path={accesos.nueva.ruta} element={
                             <RutaProtegida roles={accesos.nueva.roles} seccion={accesos.nueva.titulo}><NuevaSolicitud /></RutaProtegida>
                         } />

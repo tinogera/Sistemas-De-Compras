@@ -5,12 +5,12 @@ export function crearSolicitud(datos, clave) {
   return api('/solicitudes', { method: 'POST', body: datos, headers: clave ? { "Idempotency-Key": clave } : undefined })
 }
 
-export function listarSolicitudes(params) {
-  return api('/solicitudes', { params })
+export function listarSolicitudes(params, signal) {
+  return api('/solicitudes', { params: { mias: true, ...params }, signal })
 }
 
-export function obtenerSolicitud(id) {
-  return api(`/solicitudes/${id}`)
+export function obtenerSolicitud(id, signal) {
+  return api(`/solicitudes/${id}`, { signal })
 }
 
 export function editarItem(id, itemId, datos) {
@@ -29,8 +29,8 @@ export function subirAdjuntoItem(itemId, archivo) {
   return apiArchivo(`/items/${itemId}/adjuntos`, { method: 'POST', body: adjunto(archivo) })
 }
 
-export function listarAdjuntosItem(itemId) {
-  return api(`/items/${itemId}/adjuntos`)
+export function listarAdjuntosItem(itemId, signal) {
+  return api(`/items/${itemId}/adjuntos`, { signal })
 }
 
 export function descargarAdjuntoItem(id) {
