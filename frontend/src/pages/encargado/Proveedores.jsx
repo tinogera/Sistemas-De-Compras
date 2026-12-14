@@ -8,7 +8,7 @@ import CatalogoCabecera from '../../components/catalogo/CatalogoCabecera';
 import ConfirmarModal from '../../components/catalogo/ConfirmarModal';
 import ProveedorForm, { CuadroConsecuencias, consecuenciasProveedor } from '../../components/catalogo/ProveedorForm';
 import ProveedorLista from '../../components/catalogo/ProveedorLista';
-import ToastContainer from '../../components/ordenes/ToastContainer';
+import Toasts from '../../components/Toasts';
 import { useCategorias } from '../../hooks/useCategorias';
 import { useDebounce } from '../../hooks/useDebounce';
 import { useFormProveedor } from '../../hooks/useFormProveedor';
@@ -201,7 +201,7 @@ export default function Proveedores() {
         <CuadroConsecuencias items={consecuenciasProveedor(form.proveedor, form.valores, cats.categorias)} titulo="Qué pasa" />
       </ConfirmarModal>
 
-      <ToastContainer toasts={toasts} onCerrar={cerrar} />
+      <Toasts toasts={toasts} onCerrar={cerrar} />
     </main>
   );
 }

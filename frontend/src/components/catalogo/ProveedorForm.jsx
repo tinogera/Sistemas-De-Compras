@@ -1,6 +1,6 @@
 import Campo from './Campo';
 import SelectorCategorias from './SelectorCategorias';
-import Icon from '../ordenes/Icon';
+import Icon from '../Icon';
 import { cx } from '../../utils/formato';
 
 /** Lo que pasa al guardar los cambios de un proveedor ya cargado (baja, reactivación, categorías que deja). */

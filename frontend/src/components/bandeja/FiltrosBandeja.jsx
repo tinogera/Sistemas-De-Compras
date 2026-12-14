@@ -1,4 +1,4 @@
-import Icon from '../ordenes/Icon';
+import Icon from '../Icon';
 import Urgencia from './Urgencia';
 
 const OPCIONES = [

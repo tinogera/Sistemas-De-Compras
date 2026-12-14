@@ -1,5 +1,5 @@
-import EstadoVacio from '../ordenes/EstadoVacio';
-import Paginacion from '../ordenes/Paginacion';
+import EstadoVacio from '../EstadoVacio';
+import Paginacion from '../Paginacion';
 import Resaltado from './Resaltado';
 import { ORDEN_TIPOS, TIPOS, vigentes } from '../../utils/catalogo';
 import { cx } from '../../utils/formato';

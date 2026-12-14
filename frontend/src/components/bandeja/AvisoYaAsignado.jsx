@@ -1,4 +1,4 @@
-import Icon from '../ordenes/Icon';
+import Icon from '../Icon';
 
 /**
  * Aviso del 409 YA_ASIGNADO al tomar: otro Encargado se adelantó.

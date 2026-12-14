@@ -1,5 +1,5 @@
 import { useId } from 'react';
-import Icon from '../ordenes/Icon';
+import Icon from '../Icon';
 
 /** Etiqueta + input + mensaje de error / ayuda enlazados con aria-describedby. */
 export default function Campo({ etiqueta, opcional, error, ayuda, children }) {

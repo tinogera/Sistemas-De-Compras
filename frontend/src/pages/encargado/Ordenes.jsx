@@ -2,14 +2,14 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import './ordenes.css';
 
 import ConfirmarEnvioModal from '../../components/ordenes/ConfirmarEnvioModal';
-import EstadoVacio from '../../components/ordenes/EstadoVacio';
+import EstadoVacio from '../../components/EstadoVacio';
 import Filtros from '../../components/ordenes/Filtros';
 import OrdenDetalle from '../../components/ordenes/OrdenDetalle';
 import OrdenesTabla, { OrdenesTablaEsqueleto } from '../../components/ordenes/OrdenesTabla';
-import Paginacion from '../../components/ordenes/Paginacion';
+import Paginacion from '../../components/Paginacion';
 import Pestanias from '../../components/ordenes/Pestanias';
 import Resumen from '../../components/ordenes/Resumen';
-import ToastContainer from '../../components/ordenes/ToastContainer';
+import Toasts from '../../components/Toasts';
 import { useOrdenes } from '../../hooks/useOrdenes';
 import { useToasts } from '../../hooks/useToasts';
 import * as api from '../../api/ordenes';
@@ -184,7 +184,7 @@ export default function OrdenesPage({
         onItem={onVerItem}
       />
       <ConfirmarEnvioModal orden={aEnviar} onCerrar={() => setAEnviarId(null)} onConfirmar={confirmarEnvio} />
-      <ToastContainer toasts={toasts} onCerrar={cerrar} />
+      <Toasts toasts={toasts} onCerrar={cerrar} />
     </main>
   );
 }
