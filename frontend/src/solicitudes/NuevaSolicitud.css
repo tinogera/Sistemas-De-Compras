@@ -131,7 +131,7 @@
 
 /* Autocompletado de categoría */
 .nueva-solicitud .combo { position: relative; }
-.nueva-solicitud .combo__lista { position: absolute; z-index: 10; top: calc(100% + 4px); left: 0; right: 0; max-height: 240px; overflow-y: auto; margin: 0; padding: 4px; list-style: none; background: var(--superficie-2); border: 1px solid var(--borde-fuerte); border-radius: 6px; box-shadow: 0 16px 40px rgba(0,0,0,.5); }
+.nueva-solicitud .combo__lista { position: absolute; z-index: 10; top: calc(100% + 4px); left: 0; right: 0; max-height: 170px; overflow-y: auto; overscroll-behavior: contain; margin: 0; padding: 4px; list-style: none; background: var(--superficie-2); border: 1px solid var(--borde-fuerte); border-radius: 6px; box-shadow: 0 16px 40px rgba(0,0,0,.5); }
 .nueva-solicitud .combo__op { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 10px; border-radius: 4px; font-size: 14px; cursor: pointer; }
 .nueva-solicitud .combo__op mark { background: none; color: var(--naranja); font-weight: 700; }
 .nueva-solicitud .combo__op small { font: 500 11px var(--mono); color: var(--tenue); }

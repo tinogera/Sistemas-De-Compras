@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { listarCategorias } from "../api/categorias.js";
+import { extraerLista } from "../utils/paginas.js";
 import { crearSolicitud, subirAdjuntoItem } from "../api/solicitudes.js";
 import Adjuntos from "../components/Adjuntos.jsx";
 import './NuevaSolicitud.css'
@@ -98,10 +99,11 @@ function ComboCategoria({ id, item, categorias, error, onEscribir, onElegir }) {
 
   const texto = item.categoriaTexto.trim()
   const buscado = texto.toLowerCase()
-  const opciones = categorias
+  const delTipo = categorias.filter((c) => !c.tipo || c.tipo === item.tipo)
+  const opciones = delTipo
     .filter((c) => c.nombre.toLowerCase().includes(buscado))
     .map((c) => ({ id: c.id, nombre: c.nombre, estado: c.estado, nueva: false }))
-  const existe = categorias.some((c) => c.nombre.trim().toLowerCase() === buscado)
+  const existe = delTipo.some((c) => c.nombre.trim().toLowerCase() === buscado)
   if (texto.length >= 3 && !existe) opciones.push({ id: null, nombre: texto, nueva: true })
 
   useEffect(() => {
@@ -188,7 +190,13 @@ function TarjetaItem({
   })
 
   function cambiarTipo(tipo) {
-    onCambiar({ tipo, cantidad: tipo === 'SERVICIO' && !item.cantidad ? '1' : item.cantidad })
+    // Las categorías son por tipo: una existente elegida para el otro tipo deja de valer (el texto queda para volver a elegir).
+    const sacarCategoria = tipo !== item.tipo && item.categoria && !item.categoria.nueva
+    onCambiar({
+      tipo,
+      cantidad: tipo === 'SERVICIO' && !item.cantidad ? '1' : item.cantidad,
+      ...(sacarCategoria ? { categoria: null } : {}),
+    })
   }
 
   function formatearPrecio() {
@@ -461,9 +469,10 @@ function Formulario({ onCrearOtra }) {
 
   useEffect(() => {
     let activo = true
-    listarCategorias()
-      .then((res) => {
-        const lista = Array.isArray(res) ? res : (res?.content ?? [])
+    // GET /categorias exige q o estado: se piden las NUEVA y CONOCIDA (las UNIFICADA no se ofrecen).
+    Promise.all(['CONOCIDA', 'NUEVA'].map((estado) => listarCategorias({ estado, size: 100 })))
+      .then((paginas) => {
+        const lista = paginas.flatMap(extraerLista)
         if (activo) setCategorias(lista.filter((c) => c?.nombre))
       })
       .catch(() => {}) // sin categorías se puede igualmente crear una nueva
