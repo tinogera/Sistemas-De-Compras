@@ -121,6 +121,107 @@
           "name": "Backend API Key"
         }
       }
+    },
+    {
+      "parameters": {
+        "url": "http://host.docker.internal:8080/api/v1/integraciones/recordatorios-aprobacion-pendientes",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {}
+      },
+      "id": "693bc624-78b9-50b5-a3b0-73f9122d631b",
+      "name": "Pedir recordatorios de aprobación",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        240,
+        240
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "backend-api-key",
+          "name": "Backend API Key"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "4b7bf94e-2b7c-5591-ac6c-0204b37bffe5",
+              "leftValue": "={{ $json.destinatarios.length }}",
+              "rightValue": 0,
+              "operator": {
+                "type": "number",
+                "operation": "gt"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "e050ddad-94d4-5735-ab3c-c4a0a5b3cd75",
+      "name": "Hay aprobadores",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        480,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "fromEmail": "Sistema de Compras <compras@sistema.local>",
+        "toEmail": "={{ $json.destinatarios.join(',') }}",
+        "subject": "=Te falta aprobar: {{ $json.detalle }} (urgencia {{ $json.urgencia }})",
+        "emailFormat": "text",
+        "options": {},
+        "text": "=El ítem \"{{ $json.detalle }}\" de la solicitud #{{ $json.solicitudId }} espera tu aprobación hace {{ $json.diasEsperando }} días.\nUrgencia: {{ $json.urgencia }}\nEntrá a Aprobaciones en el Sistema de Compras para aprobarlo o rechazarlo.\n"
+      },
+      "id": "fe68c33d-626c-5e78-b08a-ac71411a944f",
+      "name": "Recordar a los aprobadores",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        720,
+        240
+      ],
+      "credentials": {
+        "smtp": {
+          "id": "mailpit-smtp",
+          "name": "Mailpit SMTP"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=http://host.docker.internal:8080/api/v1/integraciones/recordatorios-aprobacion/{{ $('Hay aprobadores').item.json.pasoId }}/enviado",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {}
+      },
+      "id": "ae692341-53be-5215-a534-198c22f900d8",
+      "name": "Avisar al backend: aprobación recordada",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        960,
+        240
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "backend-api-key",
+          "name": "Backend API Key"
+        }
+      }
     }
   ],
   "connections": {
@@ -129,6 +230,11 @@
         [
           {
             "node": "Pedir recordatorios pendientes",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Pedir recordatorios de aprobación",
             "type": "main",
             "index": 0
           }
@@ -167,6 +273,40 @@
           }
         ],
         []
+      ]
+    },
+    "Pedir recordatorios de aprobación": {
+      "main": [
+        [
+          {
+            "node": "Hay aprobadores",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Hay aprobadores": {
+      "main": [
+        [
+          {
+            "node": "Recordar a los aprobadores",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Recordar a los aprobadores": {
+      "main": [
+        [
+          {
+            "node": "Avisar al backend: aprobación recordada",
+            "type": "main",
+            "index": 0
+          }
+        ]
       ]
     }
   },

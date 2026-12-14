@@ -9,6 +9,8 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import com.Sistem.Solicitude_Compra.aprobaciones.AprobacionesApi;
+import com.Sistem.Solicitude_Compra.aprobaciones.AprobacionesApi.RecordatorioAprobacion;
 import com.Sistem.Solicitude_Compra.auth.AuthApi;
 import com.Sistem.Solicitude_Compra.auth.UsuarioResumen;
 import com.Sistem.Solicitude_Compra.auth.servicio.EntradaNoAutenticado;
@@ -49,6 +51,7 @@ class RecordatoriosControllerTest {
     @Autowired MockMvc mockMvc;
     @Autowired JwtEncoder encoder;
     @MockitoBean ComprasApi compras;
+    @MockitoBean AprobacionesApi aprobaciones;
     @MockitoBean AuthApi auth;
 
     @Test
@@ -89,6 +92,40 @@ class RecordatoriosControllerTest {
                 .andExpect(status().isNoContent());
 
         verify(compras).registrarRecordatorio(eq(5L), any(Instant.class));
+    }
+
+    @Test
+    void losRecordatoriosDeAprobacionVanALosAprobadoresSinElSolicitanteYSinPasosHuerfanos() throws Exception {
+        when(auth.emailsActivosConRol(Rol.SUPERVISOR)).thenReturn(List.of("sup@x.com", "jefe@x.com"));
+        when(auth.emailsActivosDelSector(3L)).thenReturn(List.of());
+        when(auth.obtenerUsuario(9L)).thenReturn(new UsuarioResumen(9L, "Jefe", "JEFE@x.com", Rol.SUPERVISOR, 1L, true));
+        when(aprobaciones.recordatoriosPendientes(any(Instant.class))).thenReturn(List.of(
+                new RecordatorioAprobacion(4L, 20L, 11L, "Notebook", Urgencia.ALTA, 5, Rol.SUPERVISOR, null, 9L),
+                new RecordatorioAprobacion(6L, 21L, 12L, "Sillas", Urgencia.BAJA, 25, null, 3L, 9L)));
+
+        mockMvc.perform(get("/api/v1/integraciones/recordatorios-aprobacion-pendientes")
+                        .header("X-API-Key", "clave-de-n8n"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(1))
+                .andExpect(jsonPath("$[0].pasoId").value(4))
+                .andExpect(jsonPath("$[0].diasEsperando").value(5))
+                .andExpect(jsonPath("$[0].destinatarios.length()").value(1))
+                .andExpect(jsonPath("$[0].destinatarios[0]").value("sup@x.com"));
+    }
+
+    @Test
+    void marcarRecordadaUnaAprobacionRegistraLaFechaYDevuelve204() throws Exception {
+        mockMvc.perform(post("/api/v1/integraciones/recordatorios-aprobacion/4/enviado")
+                        .header("X-API-Key", "clave-de-n8n"))
+                .andExpect(status().isNoContent());
+
+        verify(aprobaciones).registrarRecordatorio(eq(4L), any(Instant.class));
+    }
+
+    @Test
+    void losRecordatoriosDeAprobacionSinApiKeyEs401() throws Exception {
+        mockMvc.perform(get("/api/v1/integraciones/recordatorios-aprobacion-pendientes"))
+                .andExpect(status().isUnauthorized());
     }
 
     @Test
