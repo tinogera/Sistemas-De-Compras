@@ -43,6 +43,7 @@ export function useProveedores({ q = '', soloActivos = true, pagina = 1 } = {}) 
 
   useEffect(() => {
     const ctrl = new AbortController();
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- recarga al cambiar búsqueda o página
     cargar({ signal: ctrl.signal });
     return () => ctrl.abort();
   }, [cargar]);

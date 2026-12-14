@@ -106,6 +106,7 @@ export function useBandeja({ yoId, alLlegarNuevos, alAprobarse } = {}) {
 
   useEffect(() => {
     const ctrl = new AbortController();
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- carga inicial (marca "cargando" y pide al backend)
     cargar({ signal: ctrl.signal });
     return () => ctrl.abort();
   }, [cargar]);

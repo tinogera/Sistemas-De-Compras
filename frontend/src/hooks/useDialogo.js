@@ -8,7 +8,9 @@ export function useDialogo(abierto, onCerrar) {
   const ref = useRef(null);
   const previo = useRef(null);
   const alCerrar = useRef(onCerrar);
-  alCerrar.current = onCerrar;
+  useEffect(() => {
+    alCerrar.current = onCerrar;
+  });
 
   useEffect(() => {
     const d = ref.current;

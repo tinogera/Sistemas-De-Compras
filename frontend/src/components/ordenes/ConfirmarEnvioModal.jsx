@@ -15,6 +15,7 @@ export default function ConfirmarEnvioModal({ orden: o, onCerrar, onConfirmar })
   const [resultado, setResultado] = useState(null); // { tipo: 'ya-enviada' | 'error', ... }
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- se reinicia al cambiar de orden
     setEnviando(false);
     setResultado(null);
   }, [o?.id]);

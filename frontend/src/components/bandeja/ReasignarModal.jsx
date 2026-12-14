@@ -14,6 +14,7 @@ export default function ReasignarModal({ item, onCerrar, onConfirmar }) {
   const [error, setError] = useState(null);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- se reinicia al cambiar de ítem
     setEnviando(false);
     setError(null);
   }, [item?.itemId]);

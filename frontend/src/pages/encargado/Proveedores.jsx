@@ -60,6 +60,7 @@ export default function Proveedores() {
     if (!editarParam || abiertoPorUrl.current || lista.estado !== 'ok') return;
     abiertoPorUrl.current = true;
     const local = lista.items.find((p) => p.id === editarParam);
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- abre una sola vez el proveedor pedido por la URL
     if (local) { form.abrirEditar(local); setFormAbierto(true); return; }
     obtenerProveedor(editarParam)
       .then((r) => { form.abrirEditar(normalizarProveedor(r)); setFormAbierto(true); })

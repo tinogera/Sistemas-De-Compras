@@ -19,6 +19,7 @@ export default function UnificarModal({ origen, destinoInicialId, categorias, pr
   const busqueda = useRef(null);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- se reinicia al abrir con otra categoría
     setDestinoId(destinoInicialId ?? null);
     setBusca('');
     setEnviando(false);

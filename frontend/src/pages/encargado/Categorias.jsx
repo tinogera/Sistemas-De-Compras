@@ -52,6 +52,7 @@ export default function Categorias() {
     if (!unificarParam || abiertoPorUrl.current || estado !== 'ok') return;
     abiertoPorUrl.current = true;
     const origen = categorias.find((c) => c.id === unificarParam);
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- abre una sola vez el modal pedido por la URL
     if (origen && origen.estado !== 'UNIFICADA') setUnif({ origen, destinoId: destinoParam });
   }, [unificarParam, destinoParam, estado, categorias]);
 

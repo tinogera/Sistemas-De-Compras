@@ -4,6 +4,7 @@ import Icon from '../ordenes/Icon';
 import { cx } from '../../utils/formato';
 
 /** Lo que pasa al guardar los cambios de un proveedor ya cargado (baja, reactivación, categorías que deja). */
+// eslint-disable-next-line react-refresh/only-export-components -- helper que comparte con Proveedores.jsx
 export function consecuenciasProveedor(proveedor, valores, categorias) {
   if (!proveedor) return [];
   const nombre = (id) => categorias.find((c) => c.id === id)?.nombre ?? `#${id}`;

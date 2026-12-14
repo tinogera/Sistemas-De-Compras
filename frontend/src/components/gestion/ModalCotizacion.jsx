@@ -28,6 +28,7 @@ function Formulario({ item, sugeridos, otros, inicial, onCerrar, onGuardar, onAl
   const aria = (campo) => ({
     'aria-invalid': errores[campo] ? true : undefined,
     'aria-describedby': errores[campo] ? `${id}-${campo}` : undefined,
+    // eslint-disable-next-line react-hooks/refs -- callback ref: solo se ejecuta al montar el campo, no durante el render
     ref: (el) => { refs.current[campo] = el; },
   });
   const error = (campo) => errores[campo] && <span className="campo__error" id={`${id}-${campo}`}>{errores[campo]}</span>;
