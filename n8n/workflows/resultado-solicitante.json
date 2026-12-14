@@ -32,7 +32,7 @@
     },
     {
       "parameters": {
-        "fromEmail": "Sistema de Compras <compras@sistema.local>",
+        "fromEmail": "={{ $env.MAIL_REMITENTE || 'Sistema de Compras <compras@sistema.local>' }}",
         "toEmail": "={{ $json.solicitanteEmail }}",
         "subject": "=Tu solicitud #{{ $json.solicitudId }} está lista",
         "emailFormat": "html",

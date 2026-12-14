@@ -51,7 +51,7 @@
     },
     {
       "parameters": {
-        "fromEmail": "Sistema de Compras <compras@sistema.local>",
+        "fromEmail": "={{ $env.MAIL_REMITENTE || 'Sistema de Compras <compras@sistema.local>' }}",
         "toEmail": "={{ $json.body.emailsAprobadores.join(',') }}",
         "subject": "=Tenés una compra para aprobar: {{ $json.body.detalle }}",
         "emailFormat": "text",
