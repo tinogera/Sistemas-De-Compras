@@ -1,6 +1,6 @@
 import { Link } from 'react-router';
-import Icon from '../ordenes/Icon';
-import EstadoBadge from './EstadoBadge';
+import Icon from '../Icon';
+import EstadoBadge from '../EstadoBadge';
 import Urgencia from './Urgencia';
 import { NF, cx, fmtF, iniciales } from '../../utils/formato';
 import { esMio, listoParaComprar, pistaFecha } from '../../utils/bandeja';

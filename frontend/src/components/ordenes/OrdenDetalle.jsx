@@ -1,5 +1,5 @@
-import EstadoBadge from './EstadoBadge';
-import Icon from './Icon';
+import EstadoBadge from '../EstadoBadge';
+import Icon from '../Icon';
 import OrdenDocumento from './OrdenDocumento';
 import Recorrido from './Recorrido';
 import { useDialogo } from '../../hooks/useDialogo';
@@ -23,7 +23,7 @@ export default function OrdenDetalle({ orden: o, ahora, onCerrar, onEnviar, onPd
             <div>
               <h2 id="cajon-titulo"><span>OC-</span>{o.numero}</h2>
               <div className="cajon__sub">
-                <EstadoBadge estado={o.estado} />
+                <EstadoBadge tipo="orden" valor={o.estado} />
                 <span>Emitida el {fmtF(o.emitidaEn)} a las {fmtH(o.emitidaEn)}</span>
               </div>
             </div>

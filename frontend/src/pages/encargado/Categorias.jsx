@@ -7,9 +7,9 @@ import CatalogoCabecera from '../../components/catalogo/CatalogoCabecera';
 import { CategoriasConfirmadas, CategoriasUnificadas } from '../../components/catalogo/CategoriasConfirmadas';
 import TarjetaNueva from '../../components/catalogo/TarjetaNueva';
 import UnificarModal from '../../components/catalogo/UnificarModal';
-import EstadoVacio from '../../components/ordenes/EstadoVacio';
-import Icon from '../../components/ordenes/Icon';
-import ToastContainer from '../../components/ordenes/ToastContainer';
+import EstadoVacio from '../../components/EstadoVacio';
+import Icon from '../../components/Icon';
+import Toasts from '../../components/Toasts';
 import { useCategorias } from '../../hooks/useCategorias';
 import { useToasts } from '../../hooks/useToasts';
 import { choca, norm, proveedoresDe, vigentes } from '../../utils/catalogo';
@@ -192,7 +192,7 @@ export default function Categorias() {
         onCerrar={() => setUnif(null)}
         onConfirmar={alUnificar}
       />
-      <ToastContainer toasts={toasts} onCerrar={cerrar} />
+      <Toasts toasts={toasts} onCerrar={cerrar} />
     </main>
   );
 }

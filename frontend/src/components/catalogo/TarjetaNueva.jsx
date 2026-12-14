@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router';
-import Icon from '../ordenes/Icon';
+import Icon from '../Icon';
 import { TIPOS, choca, otroTipoIgual, parecidas, proveedoresDe } from '../../utils/catalogo';
 import { cx, hace } from '../../utils/formato';
 

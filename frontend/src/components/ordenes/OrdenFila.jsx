@@ -1,5 +1,5 @@
-import EstadoBadge from './EstadoBadge';
-import Icon from './Icon';
+import EstadoBadge from '../EstadoBadge';
+import Icon from '../Icon';
 import { NF, cx, fmtF, hace } from '../../utils/formato';
 import { demorada } from '../../utils/ordenes';
 
@@ -80,7 +80,7 @@ export default function OrdenFila({
 
       <td data-c="est">
         <div className="estado-celda">
-          <EstadoBadge estado={o.estado} />
+          <EstadoBadge tipo="orden" valor={o.estado} />
           {o.estado === 'ENVIADA' && (
             <span className="enviada-por">{o.enviadaPorNombre} · {fmtF(o.enviadaEn)}</span>
           )}

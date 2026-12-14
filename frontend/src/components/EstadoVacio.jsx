@@ -1,5 +1,5 @@
 import Icon from './Icon';
-import { cx } from '../../utils/formato';
+import { cx } from '../utils/formato';
 
 /** variante: undefined | 'error' | 'exito' */
 export default function EstadoVacio({ icono, titulo, texto, variante, codigo, children }) {

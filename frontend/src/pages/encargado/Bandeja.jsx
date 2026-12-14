@@ -9,9 +9,9 @@ import FiltrosBandeja from '../../components/bandeja/FiltrosBandeja';
 import PestaniasBandeja from '../../components/bandeja/PestaniasBandeja';
 import ReasignarModal from '../../components/bandeja/ReasignarModal';
 import ResumenBandeja from '../../components/bandeja/ResumenBandeja';
-import EstadoVacio from '../../components/ordenes/EstadoVacio';
-import Paginacion from '../../components/ordenes/Paginacion';
-import ToastContainer from '../../components/ordenes/ToastContainer';
+import EstadoVacio from '../../components/EstadoVacio';
+import Paginacion from '../../components/Paginacion';
+import Toasts from '../../components/Toasts';
 import { useAuth } from '../../auth/useAuth';
 import { useBandeja } from '../../hooks/useBandeja';
 import { useToasts } from '../../hooks/useToasts';
@@ -227,7 +227,7 @@ export default function Bandeja() {
       </div>
 
       <ReasignarModal item={aReasignar} onCerrar={() => setAReasignarId(null)} onConfirmar={confirmarReasignar} />
-      <ToastContainer toasts={toasts} onCerrar={cerrar} />
+      <Toasts toasts={toasts} onCerrar={cerrar} />
     </main>
   );
 }

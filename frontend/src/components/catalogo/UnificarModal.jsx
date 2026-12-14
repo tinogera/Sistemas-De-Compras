@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useDialogo } from '../../hooks/useDialogo';
-import Icon from '../ordenes/Icon';
+import Icon from '../Icon';
 import { TIPOS, norm, parecidas, proveedoresDe, vigentes } from '../../utils/catalogo';
 
 const plural = (n, uno, varios) => `${n} ${n === 1 ? uno : varios}`;

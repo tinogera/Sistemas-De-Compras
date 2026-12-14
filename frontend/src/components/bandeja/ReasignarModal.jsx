@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import Icon from '../ordenes/Icon';
+import Icon from '../Icon';
 import { useDialogo } from '../../hooks/useDialogo';
 import { NF, fmtF } from '../../utils/formato';
 import { URGENCIAS } from '../../utils/bandeja';

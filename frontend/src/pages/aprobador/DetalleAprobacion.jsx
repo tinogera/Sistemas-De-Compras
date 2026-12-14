@@ -7,7 +7,8 @@ import EstadoPeticion from '../../components/EstadoPeticion.jsx'
 import { AvisoAprobacion, Insignia, Urgencia } from '../../components/InsigniasAprobacion.jsx'
 import PaginaEstado from '../../components/PaginaEstado.jsx'
 import PasosAprobacion from '../../components/PasosAprobacion.jsx'
-import { useToastsAprobacion } from '../../components/ToastsAprobacion.jsx'
+import Toasts from '../../components/Toasts.jsx'
+import { useToasts } from '../../hooks/useToasts.js'
 import { agruparPasos, diasVencida, fechaCorta, formatearMonto, normalizarDetalle } from '../../utils/aprobacion.js'
 import '../../components/aprobaciones.css'
 import { DialogoAprobar, DialogoRechazar } from './DialogosDecision.jsx'
@@ -210,7 +211,7 @@ export default function DetalleAprobacion() {
   const { itemId } = useParams()
   const { usuario } = useAuth()
   const { resumen } = useOutletContext() ?? {}
-  const { avisar, toasts } = useToastsAprobacion()
+  const { toasts, toast: avisar, cerrar } = useToasts()
 
   const [consulta, setConsulta] = useState(null)
   const [intento, setIntento] = useState(0)
@@ -410,7 +411,7 @@ export default function DetalleAprobacion() {
         abierto={dialogo === 'rechazar'} enviando={enviando} error={errorDialogo}
         onCerrar={() => setDialogo(null)} onConfirmar={(motivo) => decidir('rechazar', pasoMio, motivo)}
       />
-      {toasts}
+      <Toasts toasts={toasts} onCerrar={cerrar} />
     </main>
   )
 }
