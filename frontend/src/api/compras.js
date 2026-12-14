@@ -1,8 +1,8 @@
 import { api, apiArchivo } from './cliente.js'
 import { adjunto } from '../utils/adjunto.js'
 
-export function listarBandeja(params) {
-  return api('/bandeja', { params })
+export function listarBandeja(params, signal) {
+  return api('/bandeja', { params, signal })
 }
 
 export function obtenerGestionItem(itemId) {

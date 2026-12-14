@@ -9,6 +9,10 @@ import Layout from './components/Layout.jsx'
 import PaginaEstado from './components/PaginaEstado.jsx'
 import { useAuth } from './auth/useAuth.js'
 import GestionItem from './pages/bandeja/GestionItem.jsx'
+import Bandeja from './pages/encargado/Bandeja.jsx'
+import Categorias from './pages/encargado/Categorias.jsx'
+import Ordenes from './pages/encargado/Ordenes.jsx'
+import Proveedores from './pages/encargado/Proveedores.jsx'
 import Inicio from './pages/Inicio.jsx'
 import Login from './pages/Login.jsx'
 import MisSolicitudes from './pages/solicitante/MisSolicitudes.jsx'
@@ -24,23 +28,18 @@ function SinPermiso() {
     return <PaginaEstado tipo={403} estado={state} texto={state?.texto} />
 }
 
-const catalogo = [
-    { ruta: '/catalogo/categorias', titulo: 'Categorías' },
-    { ruta: '/catalogo/proveedores', titulo: 'Proveedores' },
-]
-
-const rutasAdmin = [
+const rutasConPantalla = [
+    [accesos.bandeja, <Bandeja />],
+    [accesos.ordenes, <Ordenes />],
+    [accesos.catalogo, <Categorias />, '/catalogo/categorias', 'Categorías'],
+    [accesos.catalogo, <Proveedores />, '/catalogo/proveedores', 'Proveedores'],
     [accesos.usuarios, <Usuarios />],
     [accesos.sectores, <Sectores />],
     [accesos.reglas, <Reglas />],
 ]
 
 const rutasPendientes = [
-    [accesos.bandeja],
-    [accesos.ordenes],
     [accesos.ordenes, '/ordenes/:id', 'Detalle de la orden', obtenerOrden],
-    [accesos.catalogo, '/catalogo/proveedores', 'Proveedores'],
-    [accesos.catalogo, '/catalogo/categorias', 'Categorías'],
 ]
 
 export default function App() {
@@ -57,19 +56,18 @@ export default function App() {
                         <Route path={accesos.aprobaciones.ruta} element={<Aprobaciones />} />
                         <Route path="/aprobaciones/items/:itemId" element={<DetalleAprobacion />} />
                         {rutasPendientes.map(([acceso, ruta = acceso.ruta, titulo = acceso.titulo, cargar]) => {
-                            const enlaces = acceso === accesos.catalogo ? catalogo.filter((pagina) => pagina.ruta !== ruta) : []
                             const pantalla = cargar
                                 ? <DetallePendiente key={ruta} cargar={cargar} titulo={titulo} />
-                                : <PaginaEstado tipo="obra" seccion={titulo} enlaces={enlaces} />
+                                : <PaginaEstado tipo="obra" seccion={titulo} />
                             return (
                                 <Route key={ruta} path={ruta} element={
                                     <RutaProtegida roles={acceso.roles} seccion={titulo}>{pantalla}</RutaProtegida>
                                 } />
                             )
                         })}
-                        {rutasAdmin.map(([acceso, pantalla]) => (
-                            <Route key={acceso.ruta} path={acceso.ruta} element={
-                                <RutaProtegida roles={acceso.roles} seccion={acceso.titulo}>{pantalla}</RutaProtegida>
+                        {rutasConPantalla.map(([acceso, pantalla, ruta = acceso.ruta, titulo = acceso.titulo]) => (
+                            <Route key={ruta} path={ruta} element={
+                                <RutaProtegida roles={acceso.roles} seccion={titulo}>{pantalla}</RutaProtegida>
                             } />
                         ))}
                         <Route path={accesos.solicitudes.ruta} element={
