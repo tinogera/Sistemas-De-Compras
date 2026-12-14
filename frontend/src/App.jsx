@@ -1,6 +1,5 @@
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router'
 import { obtenerAprobacion } from './api/aprobaciones.js'
-import { obtenerGestionItem } from './api/compras.js'
 import { obtenerOrden } from './api/ordenes.js'
 import { obtenerSolicitud } from './api/solicitudes.js'
 import { accesos } from './auth/accesos.js'
@@ -9,6 +8,12 @@ import DetallePendiente from './components/DetallePendiente.jsx'
 import Layout from './components/Layout.jsx'
 import PaginaEstado from './components/PaginaEstado.jsx'
 import { useAuth } from './auth/useAuth.js'
+import Bandeja from './pages/encargado/Bandeja.jsx'
+import Categorias from './pages/encargado/Categorias.jsx'
+import GestionItem from './pages/encargado/GestionItem.jsx'
+import Proveedores from './pages/encargado/Proveedores.jsx'
+import Ordenes from './pages/encargado/Ordenes.jsx'
+
 import Inicio from './pages/Inicio.jsx'
 import Login from './pages/Login.jsx'
 
@@ -17,21 +22,13 @@ function SinPermiso() {
   return <PaginaEstado tipo={403} estado={state} texto={state?.texto} />
 }
 
-const catalogo = [
-  { ruta: '/catalogo/categorias', titulo: 'Categorías' },
-  { ruta: '/catalogo/proveedores', titulo: 'Proveedores' },
-]
-
 const rutasPendientes = [
   [accesos.solicitudes], [accesos.nueva],
   [accesos.solicitudes, '/solicitudes/:id', 'Detalle de la solicitud', obtenerSolicitud],
   [accesos.aprobaciones],
   [accesos.aprobaciones, '/aprobaciones/items/:itemId', 'Detalle de aprobación', obtenerAprobacion],
-  [accesos.bandeja, '/bandeja/:itemId', 'Gestión del ítem', obtenerGestionItem],
   [accesos.ordenes],
   [accesos.ordenes, '/ordenes/:id', 'Detalle de la orden', obtenerOrden],
-  [accesos.catalogo, '/catalogo/proveedores', 'Proveedores'],
-  [accesos.catalogo, '/catalogo/categorias', 'Categorías'],
   [accesos.usuarios], [accesos.sectores], [accesos.reglas], [accesos.reportes],
 ]
 
@@ -46,11 +43,25 @@ export default function App() {
         <Route element={<RutaProtegida />}>
           <Route element={usuario && <Layout key={usuario.id} />}>
             <Route path="/inicio" element={<Inicio />} />
+            <Route path="/bandeja" element={
+              <RutaProtegida roles={accesos.bandeja.roles} seccion="Bandeja"><Bandeja /></RutaProtegida>
+            } />
+            <Route path="/bandeja/:itemId" element={
+              <RutaProtegida roles={accesos.bandeja.roles} seccion="Gestión del ítem"><GestionItem /></RutaProtegida>
+            } />
+            <Route path="/catalogo/proveedores" element={
+              <RutaProtegida roles={accesos.catalogo.roles} seccion="Proveedores"><Proveedores /></RutaProtegida>
+            } />
+            <Route path="/catalogo/categorias" element={
+              <RutaProtegida roles={accesos.catalogo.roles} seccion="Categorías"><Categorias /></RutaProtegida>
+            } />
+            <Route path="/ordenes" element={
+              <RutaProtegida roles={accesos.catalogo.roles} seccion="Órdenes"><Ordenes /></RutaProtegida>
+            } /> 
             {rutasPendientes.map(([acceso, ruta = acceso.ruta, titulo = acceso.titulo, cargar]) => {
-              const enlaces = acceso === accesos.catalogo ? catalogo.filter((pagina) => pagina.ruta !== ruta) : []
               const pantalla = cargar
                 ? <DetallePendiente key={ruta} cargar={cargar} titulo={titulo} />
-                : <PaginaEstado tipo="obra" seccion={titulo} enlaces={enlaces} />
+                : <PaginaEstado tipo="obra" seccion={titulo} />
               return (
                 <Route key={ruta} path={ruta} element={
                   <RutaProtegida roles={acceso.roles} seccion={titulo}>{pantalla}</RutaProtegida>
