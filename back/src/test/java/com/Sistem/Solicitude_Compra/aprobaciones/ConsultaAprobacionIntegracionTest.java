@@ -120,6 +120,17 @@ class ConsultaAprobacionIntegracionTest {
     }
 
     @Test
+    void enSuPropioPedidoElSupervisorVeElDetalleMarcadoComoPropioYNoPuedeDecidir() throws Exception {
+        mockMvc.perform(get("/api/v1/aprobaciones/items/{id}", ITEM).with(como(SOLICITANTE, "SUPERVISOR", 1)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.esPedidoPropio").value(true))
+                .andExpect(jsonPath("$.pasos[0].puedoDecidir").value(false));
+        mockMvc.perform(get("/api/v1/aprobaciones/items/{id}", ITEM).with(como(200L, "SUPERVISOR", 1)))
+                .andExpect(jsonPath("$.esPedidoPropio").value(false))
+                .andExpect(jsonPath("$.pasos[0].puedoDecidir").value(true));
+    }
+
+    @Test
     void elResumenCuentaLosPendientesYMarcaSiEsAprobador() throws Exception {
         mockMvc.perform(get("/api/v1/aprobaciones/resumen").with(como(200L, "SUPERVISOR", 1)))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.esAprobador").value(true))

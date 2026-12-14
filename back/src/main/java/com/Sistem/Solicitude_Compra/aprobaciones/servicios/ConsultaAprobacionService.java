@@ -94,7 +94,8 @@ public class ConsultaAprobacionService {
                 auth.nombreSector(item.getSectorId()), catalogo.nombreCategoria(item.getCategoriaId()),
                 item.getDetalle(), item.getCantidad(), item.getUrgencia(), item.getPrecioEstimado(),
                 item.getMonedaEstimada(), item.getPrecioTotal(), item.getMonedaTotal(),
-                item.getProveedorRazonSocial(), item.getReglaNombre(), item.getEstado(), detalles);
+                item.getProveedorRazonSocial(), item.getReglaNombre(), item.getEstado(), detalles,
+                Objects.equals(item.getSolicitanteId(), usuarioId));
     }
 
     public Resumen resumen(Long usuarioId, Rol rol, Long sectorId) {
