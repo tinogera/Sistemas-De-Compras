@@ -143,20 +143,19 @@ La primera vez tarda unos minutos porque compila el backend y el frontend. Cuand
 | n8n | http://localhost:5678 |
 | Mailpit | http://localhost:8025 |
 
-- La demo arranca con datos cargados (`DATOS_DEMO=true`): usuarios con nombre (Laura, Marta, Sofía…), reglas, proveedores y solicitudes en todos los estados. La lista de usuarios y el paso a paso están en el [guion de la demo](Docs/demo/guion.md). Todos entran con la contraseña `demo12345`; el mail de cada uno es `<alias>@example.com` (por ejemplo `laura@example.com`).
-- Para que los avisos lleguen a un Gmail real: `DEMO_EMAIL_BASE=tu.cuenta@gmail.com` en el `.env`. Los usuarios quedan `tu.cuenta+laura@gmail.com`, etc., y todo llega a esa casilla. Se aplica con la base vacía (`down -v`).
-- Para los mails hay que cargar los workflows en n8n ([ver arriba](#workflows-de-n8n)). La API key de la demo es `clave-demo-n8n`.
+- Arranca **sin datos de ejemplo**: solo los sectores y 6 usuarios (Laura, Marta, Pablo, Jorge, Ana y el Admin) con la contraseña `demo12345`. Sus mails van en un `.env` junto a `compose.demo.yaml` (`EMAIL_SOLICITANTE`, `EMAIL_ENCARGADO1`, `EMAIL_ENCARGADO2`, `EMAIL_SUPERVISOR`, `EMAIL_GG`, `EMAIL_ADMIN`); si falta alguno queda `@example.com`. El paso a paso está en el [guion de la demo](Docs/demo/guion.md).
+- n8n es **el mismo de desarrollo** (volumen `n8n_data`): si ya lo configuraste ([ver arriba](#workflows-de-n8n)), los mails salen sin hacer nada. Poné en el `.env` la misma `N8N_API_KEY` que en `back/.env`. El volumen es externo: `down -v` no lo borra. Si no existe, crealo con `docker volume create n8n_data` y configuralo una vez.
 - Las claves de la demo son **solo para usarla en tu máquina**. Para cambiarlas, o para cambiar un puerto que esté ocupado, creá un `.env` junto a `compose.demo.yaml`:
 
   ```bash
   DEMO_PASSWORD=otra-clave-de-prueba
   DEMO_JWT_SECRET=una-cadena-de-48-caracteres-o-mas
-  DEMO_N8N_API_KEY=otra-clave
+  N8N_API_KEY=la-misma-de-back-env
   DEMO_PORT_N8N=15678
   DEMO_PORT_MAILPIT=18025
   ```
 
-Para apagarla: `docker compose -f compose.demo.yaml down`. Agregando `-v` también se borran los datos (base, adjuntos y n8n) y la próxima vez arranca de cero.
+Para apagarla: `docker compose -f compose.demo.yaml down`. Agregando `-v` también se borran la base y los adjuntos de la demo, y la próxima vez arranca de cero (n8n no se borra).
 
 La demo y el entorno de desarrollo usan los mismos puertos (5173, 8080, 5678 y 8025): apagá uno antes de levantar el otro, o cambiá los puertos de la demo como se explica arriba.
 
