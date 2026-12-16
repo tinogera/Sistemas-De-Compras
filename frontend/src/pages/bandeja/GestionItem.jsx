@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState } from 'react'
-import { Link, useParams } from 'react-router'
+import { Link, Navigate, useParams } from 'react-router'
 import { obtenerAprobacion } from '../../api/aprobaciones.js'
 import { api } from '../../api/cliente.js'
 import {
@@ -905,7 +905,14 @@ function Esqueleto() {
 // Al cambiar de ítem se remonta el contenido: todo el estado (modales, conflicto, etc.) arranca de cero.
 export default function GestionItem() {
   const { itemId } = useParams()
+  // Un id que no es un número no puede ser un ítem: directo a la bandeja, sin preguntarle al backend.
+  if (!/^\d+$/.test(itemId)) return <VolverABandeja itemId={itemId} />
   return <GestionItemContenido key={itemId} itemId={itemId} />
+}
+
+// Ítem inexistente (o que ya no está en la bandeja): no se muestra la pantalla, se vuelve a la bandeja con un aviso.
+function VolverABandeja({ itemId }) {
+  return <Navigate to="/bandeja" replace state={{ itemInexistente: itemId }} />
 }
 
 function GestionItemContenido({ itemId }) {
@@ -1067,7 +1074,7 @@ function GestionItemContenido({ itemId }) {
 
   if (consulta?.id !== itemId) return <Esqueleto />
   const error = consulta.error
-  if (error?.status === 404) return <PaginaEstado tipo="recurso" texto={error.mensaje} />
+  if (error?.status === 404 || error?.status === 400) return <VolverABandeja itemId={itemId} />
   if (error?.status === 403) return <PaginaEstado tipo={403} texto={error.mensaje} />
   if (error) {
     return (
