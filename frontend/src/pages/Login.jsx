@@ -1,5 +1,5 @@
 import { useEffect } from 'react'
-import { Navigate, useSearchParams } from 'react-router'
+import { Link, Navigate, useSearchParams } from 'react-router'
 import { useAuth } from '../auth/useAuth.js'
 import LoginVista from './login/LoginVista.jsx'
 
@@ -18,7 +18,7 @@ export default function Login() {
   return (
     <>
       <header className="nav">
-        <div className="nav-interior"><span className="logo"><span aria-hidden="true" />Compras</span></div>
+        <div className="nav-interior"><Link className="logo" to="/"><span aria-hidden="true" />Compras</Link></div>
       </header>
       {restaurando ? (
         <main className="contenido-pagina"><p role="status">Comprobando tu sesión…</p></main>
