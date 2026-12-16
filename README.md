@@ -143,7 +143,8 @@ La primera vez tarda unos minutos porque compila el backend y el frontend. Cuand
 | n8n | http://localhost:5678 |
 | Mailpit | http://localhost:8025 |
 
-- Se entra con los [usuarios de prueba](#usuarios-de-prueba) y la contraseña `demo12345`.
+- La demo arranca con datos cargados (`DATOS_DEMO=true`): usuarios con nombre (Laura, Marta, Sofía…), reglas, proveedores y solicitudes en todos los estados. La lista de usuarios y el paso a paso están en el [guion de la demo](Docs/demo/guion.md). Todos entran con la contraseña `demo12345`; el mail de cada uno es `<alias>@example.com` (por ejemplo `laura@example.com`).
+- Para que los avisos lleguen a un Gmail real: `DEMO_EMAIL_BASE=tu.cuenta@gmail.com` en el `.env`. Los usuarios quedan `tu.cuenta+laura@gmail.com`, etc., y todo llega a esa casilla. Se aplica con la base vacía (`down -v`).
 - Para los mails hay que cargar los workflows en n8n ([ver arriba](#workflows-de-n8n)). La API key de la demo es `clave-demo-n8n`.
 - Las claves de la demo son **solo para usarla en tu máquina**. Para cambiarlas, o para cambiar un puerto que esté ocupado, creá un `.env` junto a `compose.demo.yaml`:
 

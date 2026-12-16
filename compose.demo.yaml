@@ -37,14 +37,13 @@ services:
       POSTGRES_USER: sistema_compras
       POSTGRES_PASSWORD: ${DEMO_DB_PASSWORD:-compras-demo}
       JWT_SECRET: ${DEMO_JWT_SECRET:-secreto-solo-para-la-demo-local-cambiar-en-cualquier-otro-uso}
-      DATOS_PRUEBA: "true"
+      # Datos de la demo (T22.4): usuarios con nombre, reglas, catálogo y solicitudes en todos los estados.
+      # Ver Docs/demo/guion.md. Todos los usuarios tienen la contraseña DEMO_PASSWORD.
+      DATOS_DEMO: "true"
       DATOS_PRUEBA_PASSWORD: ${DEMO_PASSWORD:-demo12345}
-      # Mails reales para la demo (opcional): si están vacíos quedan los @test.com
-      EMAIL_SOLICITANTE: ${DEMO_EMAIL_SOLICITANTE:-}
-      EMAIL_ENCARGADO: ${DEMO_EMAIL_ENCARGADO:-}
-      EMAIL_SUPERVISOR: ${DEMO_EMAIL_SUPERVISOR:-}
-      EMAIL_ADMIN: ${DEMO_EMAIL_ADMIN:-}
-      EMAIL_GG: ${DEMO_EMAIL_GG:-}
+      # Mails reales (opcional): con DEMO_EMAIL_BASE=cuenta@gmail.com cada usuario queda cuenta+laura@gmail.com,
+      # cuenta+marta@gmail.com, etc., y todos los avisos llegan a esa casilla. Vacío: @example.com (no llegan).
+      DEMO_EMAIL_BASE: ${DEMO_EMAIL_BASE:-}
       N8N_WEBHOOK_URL: http://n8n:5678/webhook
       N8N_API_KEY: ${DEMO_N8N_API_KEY:-clave-demo-n8n}
       N8N_WEBHOOK_SECRET: ${DEMO_N8N_WEBHOOK_SECRET:-}

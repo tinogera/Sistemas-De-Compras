@@ -28,6 +28,8 @@ public class ClienteN8n {
     private final RestClient cliente;
     private final ObjectMapper mapper;
     private final String secreto;
+    /** Mientras carga DatosDemo no sale ningún aviso: el evento se da por procesado sin llamar a n8n. */
+    private volatile boolean silenciado;
 
     @Autowired
     public ClienteN8n(ObjectMapper mapper, @Value("${app.n8n.webhook-url}") String urlBase,
@@ -52,7 +54,14 @@ public class ClienteN8n {
         this.secreto = secreto;
     }
 
+    public void silenciar(boolean silenciar) {
+        this.silenciado = silenciar;
+    }
+
     public void enviar(String webhook, Object datos) {
+        if (silenciado) {
+            return;
+        }
         String cuerpo = mapper.writeValueAsString(datos);
         RestClient.RequestBodySpec pedido = cliente.post().uri("/" + webhook).contentType(MediaType.APPLICATION_JSON);
         if (!secreto.isBlank()) {
