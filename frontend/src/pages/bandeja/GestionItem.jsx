@@ -559,7 +559,7 @@ function ModalCotizacion({
       const cuerpo = { razonSocial: razon.trim() }
       if (cuit.trim()) cuerpo.cuit = cuit.trim()
       if (mail.trim()) cuerpo.email = mail.trim()
-      if (item.categoriaId != null) cuerpo.categoriaId = item.categoriaId
+      if (item.categoriaId != null) cuerpo.categoriaIds = [item.categoriaId]
       const nuevo = await crearProveedorRapido(cuerpo)
       onProveedorNuevo(nuevo)
       setProvId(String(nuevo.id))
