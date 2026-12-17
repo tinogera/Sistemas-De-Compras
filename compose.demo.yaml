@@ -37,17 +37,27 @@ services:
       POSTGRES_USER: sistema_compras
       POSTGRES_PASSWORD: ${DEMO_DB_PASSWORD:-compras-demo}
       JWT_SECRET: ${DEMO_JWT_SECRET:-secreto-solo-para-la-demo-local-cambiar-en-cualquier-otro-uso}
+      # Sin datos de ejemplo: solo sectores y estos usuarios (con la base vacía). Todos con DEMO_PASSWORD.
+      # Los mails van en el .env junto a este archivo (no se suben: el repo es público). Si falta uno, queda
+      # @example.com, un dominio reservado al que no le llega nada.
       DATOS_PRUEBA: "true"
       DATOS_PRUEBA_PASSWORD: ${DEMO_PASSWORD:-demo12345}
-      # Mails reales para la demo (opcional): si están vacíos quedan los @test.com
-      EMAIL_SOLICITANTE: ${DEMO_EMAIL_SOLICITANTE:-}
-      EMAIL_ENCARGADO: ${DEMO_EMAIL_ENCARGADO:-}
-      EMAIL_SUPERVISOR: ${DEMO_EMAIL_SUPERVISOR:-}
-      EMAIL_ADMIN: ${DEMO_EMAIL_ADMIN:-}
-      EMAIL_GG: ${DEMO_EMAIL_GG:-}
+      EMAIL_SOLICITANTE: ${EMAIL_SOLICITANTE:-laura@example.com}
+      EMAIL_ENCARGADO1: ${EMAIL_ENCARGADO1:-marta@example.com}
+      EMAIL_ENCARGADO2: ${EMAIL_ENCARGADO2:-pablo@example.com}
+      EMAIL_SUPERVISOR: ${EMAIL_SUPERVISOR:-jorge@example.com}
+      EMAIL_GG: ${EMAIL_GG:-ana@example.com}
+      EMAIL_ADMIN: ${EMAIL_ADMIN:-admin@example.com}
+      NOMBRE_SOLICITANTE: Laura Gómez
+      NOMBRE_ENCARGADO1: Marta Sosa
+      NOMBRE_ENCARGADO2: Pablo Díaz
+      NOMBRE_SUPERVISOR: Jorge Pérez
+      NOMBRE_GG: Ana López
+      NOMBRE_ADMIN: Administrador
       N8N_WEBHOOK_URL: http://n8n:5678/webhook
-      N8N_API_KEY: ${DEMO_N8N_API_KEY:-clave-demo-n8n}
-      N8N_WEBHOOK_SECRET: ${DEMO_N8N_WEBHOOK_SECRET:-}
+      # Tiene que ser la misma clave que la credencial "Header Auth" de n8n (la de back/.env en desarrollo).
+      N8N_API_KEY: ${N8N_API_KEY:-clave-demo-n8n}
+      N8N_WEBHOOK_SECRET: ${N8N_WEBHOOK_SECRET:-}
     volumes:
       - adjuntos_demo:/app/adjuntos
     # Publicado en el host porque los workflows de n8n llaman a host.docker.internal:8080
@@ -79,10 +89,14 @@ services:
       TZ: America/Argentina/Buenos_Aires
       N8N_ENFORCE_SETTINGS_FILE_PERMISSIONS: "true"
       N8N_BLOCK_ENV_ACCESS_IN_NODE: "false"
+      # Los recordatorios llaman al backend por la red de Docker.
+      BACKEND_URL: http://backend:8080
     ports:
       - "127.0.0.1:${DEMO_PORT_N8N:-5678}:5678"
     volumes:
-      - n8n_demo_data:/home/node/.n8n
+      # El mismo n8n que en desarrollo (volumen n8n_data): ahí ya están los workflows activos y la credencial
+      # de Gmail.
+      - n8n_data:/home/node/.n8n
     extra_hosts:
       - "host.docker.internal:host-gateway"
     restart: unless-stopped
@@ -90,4 +104,8 @@ services:
 volumes:
   postgres_demo:
   adjuntos_demo:
-  n8n_demo_data:
+  # Externo: "down -v" no lo borra (es la configuración de n8n de desarrollo, con la credencial de Gmail).
+  # Si no existe: docker volume create n8n_data, y configurar n8n una vez.
+  n8n_data:
+    name: n8n_data
+    external: true

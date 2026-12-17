@@ -18,7 +18,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Crea sectores y un usuario por rol para desarrollo. No es una migración porque las migraciones también
+ * Crea sectores y los usuarios de prueba (uno por rol, dos Encargados) para desarrollo y para la demo. No es una migración porque las migraciones también
  * corren en producción. Solo corre con DATOS_PRUEBA=true y si todavía no hay usuarios.
  */
 @Component
@@ -62,23 +62,29 @@ public class DatosDePrueba implements CommandLineRunner {
                     });
             porNombre.put(nombre, s);
         }
-        crear(email("solicitante"), "Solicitante de prueba", porNombre.get("Recursos Humanos"), Rol.SOLICITANTE);
-        crear(email("encargado"), "Encargado de prueba", porNombre.get("Compras"), Rol.ENCARGADO);
-        crear(email("admin"), "Admin de prueba", porNombre.get("Administración"), Rol.ADMIN);
-        crear(email("supervisor"), "Supervisor de prueba", porNombre.get("Administración"), Rol.SUPERVISOR);
+        crear("solicitante", "Solicitante de prueba", porNombre.get("Recursos Humanos"), Rol.SOLICITANTE);
+        crear("encargado", "Encargado de prueba", porNombre.get("Compras"), Rol.ENCARGADO);
+        // Un segundo Encargado: para reasignar y para que dos quieran tomar el mismo ítem.
+        crear("encargado2", "Segundo Encargado de prueba", porNombre.get("Compras"), Rol.ENCARGADO);
+        crear("admin", "Admin de prueba", porNombre.get("Administración"), Rol.ADMIN);
+        crear("supervisor", "Supervisor de prueba", porNombre.get("Administración"), Rol.SUPERVISOR);
         // Aprobador del paso de sector: es un usuario común de Gerencia General.
-        crear(email("gg"), "Gerencia General de prueba", porNombre.get("Gerencia General"), Rol.SOLICITANTE);
+        crear("gg", "Gerencia General de prueba", porNombre.get("Gerencia General"), Rol.SOLICITANTE);
     }
 
-    /** El mail de cada usuario sale de app.datos-prueba-emails.* (EMAIL_SOLICITANTE, etc.); si falta, @test.com. */
-    private String email(String usuario) {
-        return entorno.getProperty("app.datos-prueba-emails." + usuario, usuario + "@test.com");
+    /**
+     * El mail sale de app.datos-prueba-emails.* (EMAIL_SOLICITANTE, etc.) y el nombre de app.datos-prueba-nombres.*
+     * (NOMBRE_SOLICITANTE, etc.). Si falta o está vacío, queda el de prueba.
+     */
+    private String valor(String propiedad, String porDefecto) {
+        String v = entorno.getProperty(propiedad);
+        return v == null || v.isBlank() ? porDefecto : v.trim();
     }
 
-    private void crear(String email, String nombre, Sector sector, Rol rol) {
+    private void crear(String usuario, String nombrePorDefecto, Sector sector, Rol rol) {
         Usuario u = new Usuario();
-        u.setEmail(email);
-        u.setNombre(nombre);
+        u.setEmail(valor("app.datos-prueba-emails." + usuario, usuario + "@test.com"));
+        u.setNombre(valor("app.datos-prueba-nombres." + usuario, nombrePorDefecto));
         u.setSector(sector);
         u.setRol(rol);
         u.setPasswordHash(encoder.encode(password));
