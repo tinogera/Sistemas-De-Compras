@@ -1,29 +1,114 @@
-# Sistema de Solicitudes de Compra
+<div align="center">
 
-Aplicación web para pedir compras dentro de una empresa: el solicitante carga lo que necesita, los aprobadores lo autorizan según reglas por monto, Compras cotiza, compra y emite las órdenes, y n8n avisa a cada uno por mail.
+# 🛒 Sistema de Solicitudes de Compra
 
-- Enunciado: [`Docs/enunciado.md`](Docs/enunciado.md)
-- Diseño del sistema: [`Docs/diseno-del-sistema.md`](Docs/diseno-del-sistema.md)
+**Ordena cómo una empresa pide, aprueba y compra lo que necesita.**
+Un empleado carga el pedido, Compras cotiza, las personas que marcan las reglas aprueban, y el sistema emite la orden. Todo queda registrado.
 
-**¿Solo querés verlo andando?** Andá directo a [Demo con un solo comando](#demo-con-un-solo-comando). Solo necesitás Docker.
+[![Probar la demo](https://img.shields.io/badge/▶_Probar_la_demo-online-2ea44f?style=for-the-badge)](https://sistema-compras-vert.vercel.app)
+[![API Swagger](https://img.shields.io/badge/API-Swagger-85EA2D?style=for-the-badge&logo=swagger&logoColor=black)](https://sistema-compras-api-7gwq.onrender.com/swagger-ui.html)
 
-## Probarlo online
+![Java](https://img.shields.io/badge/Java_25-ED8B00?logo=openjdk&logoColor=white)
+![Spring Boot](https://img.shields.io/badge/Spring_Boot_4.1-6DB33F?logo=springboot&logoColor=white)
+![React](https://img.shields.io/badge/React_19-20232A?logo=react&logoColor=61DAFB)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-4169E1?logo=postgresql&logoColor=white)
+![n8n](https://img.shields.io/badge/n8n-EA4B71?logo=n8n&logoColor=white)
+![Docker](https://img.shields.io/badge/Docker-2496ED?logo=docker&logoColor=white)
 
-**App:** https://sistema-compras-vert.vercel.app · **API (Swagger):** https://sistema-compras-api-7gwq.onrender.com/swagger-ui.html
+</div>
 
-Todos los usuarios usan la contraseña **`DemoCompras2026`**:
+---
 
-| Usuario | Rol |
+## 📌 En 30 segundos
+
+En muchas empresas los pedidos de compra viajan por mail, WhatsApp o un Excel, y nadie sabe en qué quedó cada uno. Este sistema los junta en un solo lugar:
+
+1. **Alguien pide.** Un empleado carga lo que necesita, con precio estimado, urgencia y adjuntos.
+2. **Compras cotiza.** El Encargado de compras busca proveedores y carga el precio negociado.
+3. **Las reglas deciden quién aprueba.** El Administrador define, por monto, quién tiene que aprobar (por ejemplo, *Supervisor → Gerencia General*).
+4. **Se compra y se emite la orden.** Con todo aprobado, el Encargado compra y el sistema genera la orden de pedido.
+5. **Cada uno se entera.** Los cambios aparecen en pantalla sin recargar, y n8n avisa por mail.
+
+---
+
+## 🚀 Probalo online
+
+> **👉 https://sistema-compras-vert.vercel.app**
+
+Entrá con cualquiera de estos usuarios. Todos usan la contraseña **`DemoCompras2026`**.
+
+| Usuario | Rol | Qué puede hacer |
+|---|---|---|
+| `solicitante@test.com` | 🙋 Solicitante (Recursos Humanos) | Cargar pedidos y seguir en qué estado están |
+| `encargado@test.com` | 🧾 Encargado de Compras | Tomar pedidos, cotizar, comprar y emitir órdenes |
+| `encargado2@test.com` | 🧾 Encargado de Compras | Lo mismo (el suplente del titular) |
+| `supervisor@test.com` | ✅ Supervisor | Aprobar o rechazar compras |
+| `gg@test.com` | 🏢 Gerencia General | Aprobar los pasos que le tocan a su sector |
+| `admin@test.com` | ⚙️ Administrador | Usuarios, sectores y reglas de aprobación |
+
+> [!NOTE]
+> La demo está en un plan gratis. Si nadie la usó en los últimos 15 minutos, el servidor se duerme y **la primera carga tarda alrededor de un minuto**. Si el login falla, esperá un momento y probá de nuevo.
+
+### 🧭 Recorrido sugerido (5 minutos)
+
+Lo más claro es seguir un pedido de punta a punta, cambiando de usuario en cada paso. Si abrís dos navegadores (o una ventana de incógnito), vas a ver cómo se actualiza el estado en la otra pantalla sin recargar.
+
+| Paso | Entrá como | Qué hacer |
+|:---:|---|---|
+| 1 | `solicitante@test.com` | Creá una solicitud nueva con uno o dos ítems (por ejemplo, *200 globos* y *un pelotero*). |
+| 2 | `encargado@test.com` | Abrí la bandeja, tomá el pedido y cargá la cotización con un proveedor y un precio. |
+| 3 | `supervisor@test.com` | Aprobá la compra. Según el monto, la regla puede pedir también la aprobación de Gerencia General. |
+| 4 | `gg@test.com` | Si la regla lo pide, aprobá el paso de Gerencia General. |
+| 5 | `encargado@test.com` | Con todo aprobado, registrá la compra y emití la orden de pedido. |
+| 6 | `solicitante@test.com` | Fijate el resultado: el pedido muestra todo lo que pasó. |
+| ⭐ | `admin@test.com` | Mirá las reglas de aprobación: quién aprueba según el monto. |
+
+En la versión online no salen mails (no corre n8n) y los adjuntos se borran cuando el servidor se reinicia. Para verlo con mails, levantá la [demo local](#demo-con-un-solo-comando).
+
+---
+
+## 🏗️ Cómo está hecho
+
+```mermaid
+flowchart LR
+    U([👤 Usuario]) --> F["⚛️ Frontend<br/>React 19 + Vite<br/><i>Vercel</i>"]
+    F -- "REST /api + SSE" --> B["🍃 Backend<br/>Spring Boot 4.1 · Java 25<br/><i>Render</i>"]
+    B --> DB[("🐘 PostgreSQL<br/>un schema por módulo<br/><i>Neon</i>")]
+    B -- "webhooks" --> N["🔁 n8n"]
+    N -- "mails" --> M["✉️ SMTP"]
+```
+
+El backend es un **monolito modular**: una sola aplicación dividida en módulos (solicitudes, compras, aprobaciones, catálogo, órdenes, reportes, auth). Cada módulo tiene su propio schema en la base y se comunican por eventos.
+
+**Decisiones de diseño que vale la pena mirar**
+
+- 🧩 **Spring Modulith** marca las fronteras entre módulos, y unos tests verifican que ninguno se meta en otro.
+- 📬 **Patrón Outbox:** cada evento se guarda en la misma transacción que el cambio, así nunca se pierde un aviso aunque n8n esté caído.
+- 📐 **Aprobaciones como datos, no como `if`:** las reglas viven en tablas. Cada ítem copia la cadena que le tocó, así cambiar una regla no altera los pedidos en curso.
+- ⚡ **Tiempo real con Server-Sent Events:** el servidor avisa "cambió el ítem 42" y el navegador vuelve a pedir el detalle, donde se controlan los permisos.
+- 🔐 **Seguridad:** login con JWT, roles, bloqueo de la cuenta tras varios intentos fallidos, validación de los adjuntos y control de acceso en cada operación.
+- 🗃️ **Flyway** versiona el esquema de la base, y los tests usan Testcontainers con un Postgres real.
+
+| Capa | Tecnología |
 |---|---|
-| `solicitante@test.com` | Solicitante (Recursos Humanos) |
-| `encargado@test.com` | Encargado de Compras |
-| `encargado2@test.com` | Encargado de Compras |
-| `supervisor@test.com` | Supervisor |
-| `admin@test.com` | Administrador |
-| `gg@test.com` | Solicitante (Gerencia General) |
+| Backend | Java 25, Spring Boot 4.1, Spring Modulith, Spring Security + JWT, Spring Data JPA |
+| Base de datos | PostgreSQL, Flyway |
+| Frontend | React 19, Vite 8 |
+| Automatización | n8n (mails de aviso y recordatorios) |
+| Infraestructura | Docker, Nginx, GitHub Actions (CI) |
+| Deploy de la demo | Vercel (frontend), Render (backend), Neon (base) |
 
-- Está en un plan gratis: si nadie la usó en los últimos 15 minutos, el servidor se duerme y **la primera carga tarda alrededor de un minuto**. Si el login da error, esperá un momento y probá de nuevo.
-- En la versión online no salen mails (no corre n8n) y los adjuntos se borran cuando el servidor se reinicia.
+📄 **Para ver el razonamiento completo:**
+- [`Docs/enunciado.md`](Docs/enunciado.md): qué tenía que resolver el sistema, con un ejemplo paso a paso.
+- [`Docs/diseno-del-sistema.md`](Docs/diseno-del-sistema.md): el diseño técnico (requisitos, estimación, arquitectura, base de datos, APIs, escalado, fallas y casos borde).
+
+---
+
+# 👩‍💻 Para desarrolladores
+
+Todo lo que sigue es para correr el proyecto en tu máquina.
+
+**¿Solo querés verlo andando en local?** Andá a [Demo con un solo comando](#demo-con-un-solo-comando). Solo necesitás Docker.
 
 ---
 
@@ -122,6 +207,7 @@ Con `DATOS_PRUEBA=true` y la base vacía, el backend crea estos usuarios. La con
 |---|---|
 | `solicitante@test.com` | Solicitante (Recursos Humanos) |
 | `encargado@test.com` | Encargado de Compras |
+| `encargado2@test.com` | Encargado de Compras (suplente) |
 | `supervisor@test.com` | Supervisor |
 | `admin@test.com` | Administrador |
 | `gg@test.com` | Solicitante (Gerencia General) |
