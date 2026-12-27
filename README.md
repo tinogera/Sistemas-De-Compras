@@ -9,7 +9,7 @@ Aplicación web para pedir compras dentro de una empresa: el solicitante carga l
 
 ## Probarlo online
 
-**App:** https://sistema-compras-vert.vercel.app · **API (Swagger):** https://sistema-compras-api.onrender.com/swagger-ui.html
+**App:** https://sistema-compras-vert.vercel.app · **API (Swagger):** https://sistema-compras-api-7gwq.onrender.com/swagger-ui.html
 
 Todos los usuarios usan la contraseña **`DemoCompras2026`**:
 
@@ -199,5 +199,5 @@ La demo y el entorno de desarrollo usan los mismos puertos (5173, 8080, 5678 y 8
    - `JWT_SECRET`: generarlo con `openssl rand -base64 48`.
    - `DATOS_PRUEBA_PASSWORD`: la contraseña de los usuarios de prueba.
 3. **Frontend (Vercel):** en [vercel.com](https://vercel.com), *Add New → Project*, elegir este repo y poner **Root Directory** en `frontend`. `frontend/vercel.json` manda `/api` al backend de Render. Si el servicio de Render quedó con otra URL, cambiarla ahí.
-4. **Opcional:** para que el backend no se duerma, crear un monitor gratis en [UptimeRobot](https://uptimerobot.com) que pida `https://sistema-compras-api.onrender.com/actuator/health` cada 10 minutos.
+4. **Opcional:** para que el backend no se duerma, crear un monitor gratis en [UptimeRobot](https://uptimerobot.com) que pida `https://sistema-compras-api-7gwq.onrender.com/actuator/health` cada 10 minutos.
 
