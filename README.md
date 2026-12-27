@@ -33,7 +33,9 @@ En muchas empresas los pedidos de compra viajan por mail, WhatsApp o un Excel, y
 
 ## 🚀 Probalo online
 
-> **👉 https://sistema-compras-vert.vercel.app**
+- **Frontend:** https://sistema-compras-vert.vercel.app
+- **Backend API:** https://sistema-compras-api-7gwq.onrender.com
+- **API docs (Swagger):** https://sistema-compras-api-7gwq.onrender.com/swagger-ui.html
 
 Entrá con cualquiera de estos usuarios. Todos usan la contraseña **`DemoCompras2026`**.
 
