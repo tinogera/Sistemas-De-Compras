@@ -70,4 +70,13 @@ class ClienteN8nTest {
 
         assertThrows(HttpServerErrorException.class, () -> cliente.enviar("solicitud-creada", Map.of()));
     }
+
+    @Test
+    void apagadoNoMandaNada() {
+        ClienteN8n cliente = new ClienteN8n(builder, JsonMapper.builder().build(), URL, "", false);
+
+        cliente.enviar("solicitud-creada", Map.of("solicitudId", 7));
+
+        server.verify();
+    }
 }

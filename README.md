@@ -7,6 +7,24 @@ Aplicación web para pedir compras dentro de una empresa: el solicitante carga l
 
 **¿Solo querés verlo andando?** Andá directo a [Demo con un solo comando](#demo-con-un-solo-comando). Solo necesitás Docker.
 
+## Probarlo online
+
+**App:** <URL_DEMO> · **API (Swagger):** https://sistema-compras-api.onrender.com/swagger-ui.html
+
+Todos los usuarios usan la contraseña **`DemoCompras2026`**:
+
+| Usuario | Rol |
+|---|---|
+| `solicitante@test.com` | Solicitante (Recursos Humanos) |
+| `encargado@test.com` | Encargado de Compras |
+| `encargado2@test.com` | Encargado de Compras |
+| `supervisor@test.com` | Supervisor |
+| `admin@test.com` | Administrador |
+| `gg@test.com` | Solicitante (Gerencia General) |
+
+- Está en un plan gratis: si nadie la usó en los últimos 15 minutos, el servidor se duerme y **la primera carga tarda alrededor de un minuto**. Si el login da error, esperá un momento y probá de nuevo.
+- En la versión online no salen mails (no corre n8n) y los adjuntos se borran cuando el servidor se reinicia.
+
 ---
 
 ## Requisitos
@@ -171,3 +189,15 @@ La demo y el entorno de desarrollo usan los mismos puertos (5173, 8080, 5678 y 8
 **`./mvnw: /bin/sh^M: bad interpreter` (Linux o Mac).** Git dejó `mvnw` con fin de línea de Windows. Corré `sed -i 's/\r$//' back/mvnw`.
 
 **No llegan los mails.** Fijate que los 4 workflows estén activos en n8n y que las credenciales SMTP y Header Auth estén asignadas. Los mails se ven en Mailpit, no en una casilla real.
+
+## Desplegar gratis (Render + Neon + Vercel)
+
+1. **Base de datos (Neon):** crear un proyecto en [neon.tech](https://neon.tech) y copiar los datos de conexión *directa* (no la *pooled*).
+2. **Backend (Render):** en [render.com](https://render.com), *New → Blueprint* y elegir este repo. Lee `render.yaml` y pide estos valores:
+   - `SPRING_DATASOURCE_URL`: `jdbc:postgresql://HOST/BASE?sslmode=require` con el host y la base de Neon.
+   - `POSTGRES_USER` y `POSTGRES_PASSWORD`: los de Neon.
+   - `JWT_SECRET`: generarlo con `openssl rand -base64 48`.
+   - `DATOS_PRUEBA_PASSWORD`: la contraseña de los usuarios de prueba.
+3. **Frontend (Vercel):** en [vercel.com](https://vercel.com), *Add New → Project*, elegir este repo y poner **Root Directory** en `frontend`. `frontend/vercel.json` manda `/api` al backend de Render. Si el servicio de Render quedó con otra URL, cambiarla ahí.
+4. **Opcional:** para que el backend no se duerma, crear un monitor gratis en [UptimeRobot](https://uptimerobot.com) que pida `https://sistema-compras-api.onrender.com/actuator/health` cada 10 minutos.
+
