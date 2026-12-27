@@ -3,8 +3,8 @@
 # App: http://localhost:5173 · Swagger: http://localhost:8080/swagger-ui.html
 # n8n: http://localhost:5678 · Mailpit: http://localhost:8025
 #
-# Los valores por defecto son SOLO para la demo local. Para cambiarlos, definí las variables
-# en un archivo .env junto a este compose (por ejemplo DEMO_PASSWORD=otra-clave).
+# Las claves no viven en el repo: copiá .env.demo.example a .env (junto a este compose)
+# y completalo antes de levantarla. Sin esas variables el compose no arranca.
 name: compras-demo
 
 services:
@@ -15,7 +15,7 @@ services:
     environment:
       POSTGRES_DB: sistema_compras
       POSTGRES_USER: sistema_compras
-      POSTGRES_PASSWORD: ${DEMO_DB_PASSWORD:-compras-demo}
+      POSTGRES_PASSWORD: ${DEMO_DB_PASSWORD:?Falta DEMO_DB_PASSWORD en .env (ver .env.demo.example)}
     volumes:
       - postgres_demo:/var/lib/postgresql/data
     healthcheck:
@@ -35,10 +35,10 @@ services:
       DB_PORT: 5432
       POSTGRES_DB: sistema_compras
       POSTGRES_USER: sistema_compras
-      POSTGRES_PASSWORD: ${DEMO_DB_PASSWORD:-compras-demo}
-      JWT_SECRET: ${DEMO_JWT_SECRET:-secreto-solo-para-la-demo-local-cambiar-en-cualquier-otro-uso}
+      POSTGRES_PASSWORD: ${DEMO_DB_PASSWORD:?Falta DEMO_DB_PASSWORD en .env (ver .env.demo.example)}
+      JWT_SECRET: ${DEMO_JWT_SECRET:?Falta DEMO_JWT_SECRET en .env (ver .env.demo.example)}
       DATOS_PRUEBA: "true"
-      DATOS_PRUEBA_PASSWORD: ${DEMO_PASSWORD:-demo12345}
+      DATOS_PRUEBA_PASSWORD: ${DEMO_PASSWORD:?Falta DEMO_PASSWORD en .env (ver .env.demo.example)}
       # Mails reales para la demo (opcional): si están vacíos quedan los @test.com
       EMAIL_SOLICITANTE: ${DEMO_EMAIL_SOLICITANTE:-}
       EMAIL_ENCARGADO: ${DEMO_EMAIL_ENCARGADO:-}
@@ -46,7 +46,7 @@ services:
       EMAIL_ADMIN: ${DEMO_EMAIL_ADMIN:-}
       EMAIL_GG: ${DEMO_EMAIL_GG:-}
       N8N_WEBHOOK_URL: http://n8n:5678/webhook
-      N8N_API_KEY: ${DEMO_N8N_API_KEY:-clave-demo-n8n}
+      N8N_API_KEY: ${DEMO_N8N_API_KEY:?Falta DEMO_N8N_API_KEY en .env (ver .env.demo.example)}
       N8N_WEBHOOK_SECRET: ${DEMO_N8N_WEBHOOK_SECRET:-}
     volumes:
       - adjuntos_demo:/app/adjuntos

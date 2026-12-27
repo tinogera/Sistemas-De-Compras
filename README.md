@@ -98,7 +98,7 @@ Los mails aparecen en Mailpit. Si n8n está caído, el backend guarda el aviso y
 
 ## Usuarios de prueba
 
-Con `DATOS_PRUEBA=true` y la base vacía, el backend crea estos usuarios. La contraseña de todos es la de `DATOS_PRUEBA_PASSWORD` (en la demo, `demo12345`).
+Con `DATOS_PRUEBA=true` y la base vacía, el backend crea estos usuarios. La contraseña de todos es la de `DATOS_PRUEBA_PASSWORD` (en la demo, `DEMO_PASSWORD`).
 
 | Email | Rol |
 |---|---|
@@ -115,7 +115,7 @@ Estos mails se pueden reemplazar por direcciones reales con `EMAIL_SOLICITANTE`,
 ```bash
 # Backend: necesita Docker abierto (Testcontainers levanta un Postgres propio)
 cd back
-JWT_SECRET=secreto-solo-para-tests-con-mas-de-cuarenta-y-ocho-caracteres ./mvnw verify
+JWT_SECRET=$(openssl rand -base64 48) ./mvnw verify
 
 # Frontend
 cd frontend
@@ -128,9 +128,12 @@ Los tests del backend leen `back/.env` si existe. Si no lo tenés, pasá `JWT_SE
 
 ## Demo con un solo comando
 
-Levanta todo en Docker: Postgres, backend, frontend (servido con nginx), n8n y Mailpit. No necesita Java, Node ni ningún `.env`.
+Levanta todo en Docker: Postgres, backend, frontend (servido con nginx), n8n y Mailpit. No necesita Java ni Node.
+
+Antes de la primera vez, copiá `.env.demo.example` a `.env` (en la raíz del repo) y completá las claves. El `.env` no se sube al repo.
 
 ```bash
+cp .env.demo.example .env   # y completarlo
 docker compose -f compose.demo.yaml up --build
 ```
 
@@ -143,17 +146,9 @@ La primera vez tarda unos minutos porque compila el backend y el frontend. Cuand
 | n8n | http://localhost:5678 |
 | Mailpit | http://localhost:8025 |
 
-- Se entra con los [usuarios de prueba](#usuarios-de-prueba) y la contraseña `demo12345`.
-- Para los mails hay que cargar los workflows en n8n ([ver arriba](#workflows-de-n8n)). La API key de la demo es `clave-demo-n8n`.
-- Las claves de la demo son **solo para usarla en tu máquina**. Para cambiarlas, o para cambiar un puerto que esté ocupado, creá un `.env` junto a `compose.demo.yaml`:
-
-  ```bash
-  DEMO_PASSWORD=otra-clave-de-prueba
-  DEMO_JWT_SECRET=una-cadena-de-48-caracteres-o-mas
-  DEMO_N8N_API_KEY=otra-clave
-  DEMO_PORT_N8N=15678
-  DEMO_PORT_MAILPIT=18025
-  ```
+- Se entra con los [usuarios de prueba](#usuarios-de-prueba) y la contraseña que pusiste en `DEMO_PASSWORD`.
+- Para los mails hay que cargar los workflows en n8n ([ver arriba](#workflows-de-n8n)). La API key es la de `DEMO_N8N_API_KEY`.
+- Si algún puerto está ocupado, cambialo en el mismo `.env` (`DEMO_PORT_APP`, `DEMO_PORT_N8N`, `DEMO_PORT_MAILPIT`).
 
 Para apagarla: `docker compose -f compose.demo.yaml down`. Agregando `-v` también se borran los datos (base, adjuntos y n8n) y la próxima vez arranca de cero.
 
