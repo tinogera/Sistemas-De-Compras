@@ -64,6 +64,7 @@ public class DatosDePrueba implements CommandLineRunner {
         }
         crear(email("solicitante"), "Solicitante de prueba", porNombre.get("Recursos Humanos"), Rol.SOLICITANTE);
         crear(email("encargado"), "Encargado de prueba", porNombre.get("Compras"), Rol.ENCARGADO);
+        crear(email("encargado2"), "Encargado 2 de prueba", porNombre.get("Compras"), Rol.ENCARGADO);
         crear(email("admin"), "Admin de prueba", porNombre.get("Administración"), Rol.ADMIN);
         crear(email("supervisor"), "Supervisor de prueba", porNombre.get("Administración"), Rol.SUPERVISOR);
         // Aprobador del paso de sector: es un usuario común de Gerencia General.
