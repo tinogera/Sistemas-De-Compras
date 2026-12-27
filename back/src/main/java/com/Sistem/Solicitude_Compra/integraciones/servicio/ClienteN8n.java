@@ -28,11 +28,15 @@ public class ClienteN8n {
     private final RestClient cliente;
     private final ObjectMapper mapper;
     private final String secreto;
+    // Apagado (N8N_HABILITADO=false) no se manda nada: sirve para desplegar sin n8n sin que los avisos
+    // fallen y se reintenten cada minuto para siempre.
+    private final boolean habilitado;
 
     @Autowired
     public ClienteN8n(ObjectMapper mapper, @Value("${app.n8n.webhook-url}") String urlBase,
-                      @Value("${app.n8n.webhook-secret:}") String secreto) {
-        this(RestClient.builder().requestFactory(conHttp11()), mapper, urlBase, secreto);
+                      @Value("${app.n8n.webhook-secret:}") String secreto,
+                      @Value("${app.n8n.habilitado:true}") boolean habilitado) {
+        this(RestClient.builder().requestFactory(conHttp11()), mapper, urlBase, secreto, habilitado);
     }
 
     // El cliente del JDK intenta pasar a HTTP/2 en texto plano y n8n no contesta: el pedido se cuelga.
@@ -47,12 +51,20 @@ public class ClienteN8n {
 
     // Para los tests, que le pasan un builder atado a un servidor simulado.
     ClienteN8n(RestClient.Builder builder, ObjectMapper mapper, String urlBase, String secreto) {
+        this(builder, mapper, urlBase, secreto, true);
+    }
+
+    ClienteN8n(RestClient.Builder builder, ObjectMapper mapper, String urlBase, String secreto, boolean habilitado) {
+        this.habilitado = habilitado;
         this.cliente = builder.baseUrl(urlBase).build();
         this.mapper = mapper;
         this.secreto = secreto;
     }
 
     public void enviar(String webhook, Object datos) {
+        if (!habilitado) {
+            return;
+        }
         String cuerpo = mapper.writeValueAsString(datos);
         RestClient.RequestBodySpec pedido = cliente.post().uri("/" + webhook).contentType(MediaType.APPLICATION_JSON);
         if (!secreto.isBlank()) {

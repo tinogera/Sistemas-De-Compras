@@ -1,0 +1,41 @@
+# Backend en Render (plan gratis). Se crea desde el dashboard: New > Blueprint > este repo.
+# Los valores con sync: false se cargan a mano en el dashboard: no viven en el repo.
+services:
+  - type: web
+    name: sistema-compras-api
+    runtime: docker
+    plan: free
+    region: oregon
+    branch: main
+    rootDir: back
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /actuator/health
+    autoDeploy: true
+    envVars:
+      - key: PORT
+        value: "8080"
+      # Perfil de desarrollo: Swagger prendido para mostrar la API
+      - key: SPRING_PROFILES_ACTIVE
+        value: dev
+      # Base en Neon. Formato: jdbc:postgresql://HOST/BASE?sslmode=require
+      - key: SPRING_DATASOURCE_URL
+        sync: false
+      - key: POSTGRES_USER
+        sync: false
+      - key: POSTGRES_PASSWORD
+        sync: false
+      # 48 caracteres o más: openssl rand -base64 48
+      - key: JWT_SECRET
+        sync: false
+      # Usuarios de prueba con mails @test.com (no se cargan EMAIL_*)
+      - key: DATOS_PRUEBA
+        value: "true"
+      - key: DATOS_PRUEBA_PASSWORD
+        sync: false
+      # Sin n8n en el despliegue gratis: no se mandan mails
+      - key: N8N_HABILITADO
+        value: "false"
+      # 512 MB de RAM en el plan gratis
+      - key: JAVA_TOOL_OPTIONS
+        value: "-XX:MaxRAMPercentage=75 -XX:+UseSerialGC -Xss512k"
