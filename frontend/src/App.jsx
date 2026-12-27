@@ -14,6 +14,7 @@ import Categorias from './pages/encargado/Categorias.jsx'
 import Ordenes from './pages/encargado/Ordenes.jsx'
 import Proveedores from './pages/encargado/Proveedores.jsx'
 import Inicio from './pages/Inicio.jsx'
+import Landing from './pages/landing/Landing.jsx'
 import Login from './pages/Login.jsx'
 import MisSolicitudes from './pages/solicitante/MisSolicitudes.jsx'
 import Reportes from './pages/reportes/Reportes.jsx'
@@ -48,7 +49,10 @@ export default function App() {
     return (
         <BrowserRouter>
             <Routes>
-                <Route path="/" element={<Navigate to="/inicio" replace />} />
+                {/* Sin sesión, / es la landing pública; con sesión, el inicio. */}
+                <Route path="/" element={
+                    restaurando ? <RutaProtegida /> : usuario ? <Navigate to="/inicio" replace /> : <Landing />
+                } />
                 <Route path="/login" element={<Login />} />
                 <Route element={<RutaProtegida />}>
                     <Route element={usuario && <Layout key={usuario.id} />}>

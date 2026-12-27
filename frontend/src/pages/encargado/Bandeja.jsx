@@ -1,5 +1,5 @@
-import { useEffect, useMemo, useState } from 'react';
-import { useNavigate, useSearchParams } from 'react-router';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { useLocation, useNavigate, useSearchParams } from 'react-router';
 import './ordenes.css'; // tokens y componentes compartidos
 import './bandeja.css';
 
@@ -51,6 +51,18 @@ export default function Bandeja() {
   const navegar = useNavigate();
   const [params, setParams] = useSearchParams();
   const { toasts, toast, cerrar } = useToasts();
+  const { state: estadoNavegacion, pathname, search } = useLocation();
+  const avisoInexistenteMostrado = useRef(false);
+
+  // Se llegó acá desde /bandeja/:id con un ítem que no existe: se avisa una vez y se limpia el state
+  // para que recargar la página no repita el aviso.
+  const itemInexistente = estadoNavegacion?.itemInexistente;
+  useEffect(() => {
+    if (itemInexistente == null || avisoInexistenteMostrado.current) return;
+    avisoInexistenteMostrado.current = true;
+    toast('error', `El ítem #${itemInexistente} no existe`, 'No existe o ya no está en la bandeja.');
+    navegar(pathname + search, { replace: true, state: null });
+  }, [itemInexistente, toast, navegar, pathname, search]);
 
   const [pagina, setPagina] = useState(1);
   const [aviso, setAviso] = useState(null); // { itemId, detalle, quien }
