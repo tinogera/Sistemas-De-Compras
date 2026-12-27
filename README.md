@@ -6,8 +6,6 @@
 Un empleado carga el pedido, Compras cotiza, las personas que marcan las reglas aprueban, y el sistema emite la orden. Todo queda registrado.
 
 [![Probar la demo](https://img.shields.io/badge/▶_Probar_la_demo-online-2ea44f?style=for-the-badge)](https://sistema-compras-vert.vercel.app)
-[![API Swagger](https://img.shields.io/badge/API-Swagger-85EA2D?style=for-the-badge&logo=swagger&logoColor=black)](https://sistema-compras-api-7gwq.onrender.com/swagger-ui.html)
-
 ![Java](https://img.shields.io/badge/Java_25-ED8B00?logo=openjdk&logoColor=white)
 ![Spring Boot](https://img.shields.io/badge/Spring_Boot_4.1-6DB33F?logo=springboot&logoColor=white)
 ![React](https://img.shields.io/badge/React_19-20232A?logo=react&logoColor=61DAFB)
@@ -33,9 +31,7 @@ En muchas empresas los pedidos de compra viajan por mail, WhatsApp o un Excel, y
 
 ## 🚀 Probalo online
 
-- **Frontend:** https://sistema-compras-vert.vercel.app
-- **Backend API:** https://sistema-compras-api-7gwq.onrender.com
-- **API docs (Swagger):** https://sistema-compras-api-7gwq.onrender.com/swagger-ui.html
+> **👉 https://sistema-compras-vert.vercel.app**
 
 Entrá con cualquiera de estos usuarios. Todos usan la contraseña **`DemoCompras2026`**.
 
