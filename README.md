@@ -9,7 +9,7 @@ Aplicación web para pedir compras dentro de una empresa: el solicitante carga l
 
 ## Probarlo online
 
-**App:** <URL_DEMO> · **API (Swagger):** https://sistema-compras-api.onrender.com/swagger-ui.html
+**App:** https://sistema-compras-vert.vercel.app · **API (Swagger):** https://sistema-compras-api.onrender.com/swagger-ui.html
 
 Todos los usuarios usan la contraseña **`DemoCompras2026`**:
 
