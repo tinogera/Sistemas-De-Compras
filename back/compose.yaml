@@ -7,6 +7,9 @@ services:
       - 'POSTGRES_USER=${POSTGRES_USER}'
     ports:
       - '127.0.0.1:${DB_PORT}:5432'
+    # Volumen con nombre: los datos sobreviven a 'docker compose down' (solo se borran con -v)
+    volumes:
+      - 'postgres_data:/var/lib/postgresql/data'
   mailpit:
     image: 'axllent/mailpit'
     restart: unless-stopped
@@ -34,5 +37,7 @@ services:
       - 'host.docker.internal:host-gateway'
 
 volumes:
+  postgres_data:
+    name: compras_postgres_data
   n8n_data:
     name: n8n_data
